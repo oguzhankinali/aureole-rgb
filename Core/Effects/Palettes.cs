@@ -55,13 +55,15 @@ public static class Palettes
         return ColorF.Lerp(palette[index], palette[index + 1], scaled - index);
     }
 
-    /// <summary>
-    /// Uses the built-in palette, or—when custom colors are enabled—a primary→secondary→primary
-    /// gradient over the same position.
-    /// </summary>
+    // Color source precedence for every helper below:
+    //   1. custom colors enabled  -> the user's primary/secondary colors
+    //   2. a palette is selected  -> that palette
+    //   3. otherwise              -> the effect's own default colors
+
+    /// <summary>A continuous color along x: a primary→secondary→primary gradient, the selected palette, or the built-in one.</summary>
     public static ColorF Themed(ColorF[] builtIn, double x, in EffectOptions options)
     {
-        if (!options.UseCustomColors) return Sample(builtIn, x);
+        if (!options.UseCustomColors) return Sample(options.Palette ?? builtIn, x);
 
         double q = Wave.Wrap(x) * 2;
         double t = q < 1 ? q : 2 - q;
@@ -70,15 +72,43 @@ public static class Palettes
             : ColorF.Lerp(options.Primary, options.Secondary, t);
     }
 
-    /// <summary>The user's primary color when custom colors are enabled, otherwise the effect's default.</summary>
+    /// <summary>The main color of single-color effects.</summary>
     public static ColorF Primary(in EffectOptions options, ColorF fallback) =>
-        options.UseCustomColors ? options.Primary : fallback;
+        options.UseCustomColors ? options.Primary
+        : options.Palette is { } palette ? palette[0]
+        : fallback;
 
-    /// <summary>The user's two colors when custom colors are enabled, otherwise the effect's defaults.</summary>
+    /// <summary>The two colors of two-color effects. With a palette: its first and middle colors.</summary>
     public static (ColorF First, ColorF Second) Pair(in EffectOptions options, ColorF first, ColorF second) =>
-        options.UseCustomColors ? (options.Primary, options.Secondary) : (first, second);
+        options.UseCustomColors ? (options.Primary, options.Secondary)
+        : options.Palette is { } palette ? (palette[0], palette[palette.Length / 2])
+        : (first, second);
+
+    /// <summary>
+    /// The color for step <paramref name="index"/> of a repeating sequence (breaths, fills, pulses):
+    /// alternating custom colors, the palette's colors in order, or hues around the rainbow.
+    /// </summary>
+    public static ColorF Step(in EffectOptions options, double index)
+    {
+        if (options.UseCustomColors) return Mod(index, 2) == 0 ? options.Primary : options.Secondary;
+        if (options.Palette is { } palette) return palette[Mod(index, palette.Length)];
+        return Sample(Rainbow, index * 0.17);
+    }
+
+    /// <summary>A cold→hot ramp for heat-like effects (Fire, Lava). Custom colors run secondary→primary.</summary>
+    public static ColorF Heat(ColorF[] builtIn, double t, in EffectOptions options) =>
+        options.UseCustomColors ? Blend(options.Secondary, options.Primary, t, options)
+        : Ramp(options.Palette ?? builtIn, t);
+
+    /// <summary>Picks a distinct color for a random value in 0..1 (e.g. each twinkling lamp).</summary>
+    public static ColorF Random(in EffectOptions options, double random) =>
+        options.UseCustomColors ? options.Primary
+        : options.Palette is { } palette ? palette[Math.Min((int)(random * palette.Length), palette.Length - 1)]
+        : Sample(Rainbow, random);
 
     /// <summary>Blends between two colors in RGB or—if the user enabled it—through the hue wheel.</summary>
     public static ColorF Blend(ColorF a, ColorF b, double t, in EffectOptions options) =>
         options.UseCustomColors && options.HueBlend ? ColorF.HueLerp(a, b, t) : ColorF.Lerp(a, b, t);
+
+    private static int Mod(double index, int length) => (int)(((long)Math.Floor(index) % length + length) % length);
 }

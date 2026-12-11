@@ -44,10 +44,7 @@ public sealed class BreathingRainbowEffect : EffectBase
     public override EffectSample Sample(double position, double phase, in EffectOptions options)
     {
         double breath = Math.Floor(phase / (2 * Math.PI));
-        var color = options.UseCustomColors
-            ? (breath % 2 == 0 ? options.Primary : options.Secondary)
-            : Palettes.Sample(Palettes.Rainbow, breath * 0.17);
-        return new(color, BreathingEffect.Envelope(phase));
+        return new(Palettes.Step(options, breath), BreathingEffect.Envelope(phase));
     }
 }
 

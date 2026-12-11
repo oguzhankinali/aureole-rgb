@@ -15,8 +15,7 @@ public sealed class TwinkleEffect : EffectBase
         double seed = Noise.Hash(Math.Round(position * 997));
         double tempo = 0.6 + 0.8 * Noise.Hash(seed * 31);
         double glow = Spark.Glow(Wave.Wrap(phase * 0.3 * tempo + seed), 0.25);
-        var color = options.UseCustomColors ? options.Primary : Palettes.Sample(Palettes.Rainbow, Noise.Hash(seed * 77));
-        return new(color, glow);
+        return new(Palettes.Random(options, Noise.Hash(seed * 77)), glow);
     }
 }
 

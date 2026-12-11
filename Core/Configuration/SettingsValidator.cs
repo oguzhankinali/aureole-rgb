@@ -20,6 +20,9 @@ public static class SettingsValidator
 
         HexColor.Parse(settings.Hex);
         HexColor.Parse(settings.SecondaryHex);
+        if (!PaletteLibrary.IsValidKey(settings.Palette)) throw new ArgumentException("Unknown palette.");
+        if (settings.CustomPalette != null) PaletteLibrary.ParseCustom(settings.CustomPalette);
+        PaletteLibrary.Resolve(settings);
         foreach (var layout in profile.Layouts)
             layout.ValidateOrder(settings.OrderFor(layout.Kind));
     }

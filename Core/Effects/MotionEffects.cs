@@ -69,15 +69,10 @@ public sealed class FillEffect : EffectBase
         double front = (u - round) * (1 + 2 * EdgeWidth) - EdgeWidth;
         double filled = Wave.SmoothStep((front - position) / EdgeWidth + 0.5);
 
-        var previous = ColorOfRound(round, options);
-        var next = ColorOfRound(round + 1, options);
+        var previous = Palettes.Step(options, round);
+        var next = Palettes.Step(options, round + 1);
         return new(Palettes.Blend(previous, next, filled, options), 1);
     }
-
-    private static ColorF ColorOfRound(double round, in EffectOptions options) =>
-        options.UseCustomColors
-            ? (Math.Abs(round % 2) < 0.5 ? options.Primary : options.Secondary)
-            : Palettes.Sample(Palettes.Rainbow, round * 0.17);
 }
 
 /// <summary>Rings of light expanding from one point to the opposite side.</summary>
@@ -94,11 +89,7 @@ public sealed class PulseOutEffect : EffectBase
         double band = Math.Exp(-Math.Pow((distance - u) / 0.12, 2));
         double fade = 1 - Wave.SmoothStep((u - 0.7) / 0.3);
 
-        double pulse = Math.Floor(travel);
-        var color = options.UseCustomColors
-            ? (Math.Abs(pulse % 2) < 0.5 ? options.Primary : options.Secondary)
-            : Palettes.Sample(Palettes.Rainbow, pulse * 0.17);
-        return new(color, band * fade);
+        return new(Palettes.Step(options, Math.Floor(travel)), band * fade);
     }
 }
 
@@ -156,6 +147,7 @@ public sealed class OrbitPointsEffect : EffectBase
                 1 => options.Secondary,
                 _ => Palettes.Blend(options.Primary, options.Secondary, 0.5, options)
             }
+            : options.Palette is { } palette ? palette[index % palette.Length]
             : Palettes.Sample(Palettes.Rainbow, index / 3.0);
 }
 

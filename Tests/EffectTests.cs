@@ -6,12 +6,12 @@ namespace Biostar.Tests;
 
 public class EffectTests
 {
-    // Intentional hard edge or per-lamp randomness at the seam. Aurora keeps a small v1.3 seam (~4%)
-    // because its output is locked by the golden packet test.
-    private static readonly HashSet<Effect> SeamExempt = [Effect.Police, Effect.Fill, Effect.Twinkle, Effect.Sparkle, Effect.Aurora];
+    // Intentional hard edge or per-lamp randomness at the seam.
+    private static readonly HashSet<Effect> SeamExempt = [Effect.Police, Effect.Fill, Effect.Twinkle, Effect.Sparkle];
 
     private static readonly EffectOptions DefaultOptions = new(new ColorF(1, 0, 0), new ColorF(0, 0, 1), false, 2, false);
     private static readonly EffectOptions CustomOptions = new(new ColorF(1, 0.5, 0), new ColorF(0, 1, 1), true, 1, true);
+    private static readonly EffectOptions PaletteOptions = DefaultOptions with { Palette = PaletteLibrary.BuiltIn.Single(p => p.Name == "Pastel").Colors };
 
     public static TheoryData<Effect> AllEffects() => new(Enum.GetValues<Effect>());
 
@@ -31,7 +31,7 @@ public class EffectTests
     public void SamplesAreFiniteAndInRange(Effect id)
     {
         var effect = EffectCatalog.Get(id);
-        foreach (var options in new[] { DefaultOptions, CustomOptions })
+        foreach (var options in new[] { DefaultOptions, CustomOptions, PaletteOptions })
         foreach (double phase in Phases())
         for (int slot = 0; slot < 24; slot++)
         {
@@ -57,10 +57,11 @@ public class EffectTests
         if (SeamExempt.Contains(id)) return;
 
         var effect = EffectCatalog.Get(id);
+        foreach (var options in new[] { DefaultOptions, PaletteOptions })
         foreach (double phase in Phases().Take(120))
         {
-            var start = effect.Sample(1e-9, phase, DefaultOptions);
-            var end = effect.Sample(1 - 1e-9, phase, DefaultOptions);
+            var start = effect.Sample(1e-9, phase, options);
+            var end = effect.Sample(1 - 1e-9, phase, options);
             Assert.InRange(Math.Abs(start.Intensity - end.Intensity), 0, 0.02);
             Assert.InRange(Math.Abs(start.Color.R * start.Intensity - end.Color.R * end.Intensity), 0, 0.02);
             Assert.InRange(Math.Abs(start.Color.G * start.Intensity - end.Color.G * end.Intensity), 0, 0.02);

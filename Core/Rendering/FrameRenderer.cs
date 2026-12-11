@@ -40,5 +40,6 @@ public sealed class FrameRenderer(DeviceProfile profile)
         Secondary: ColorF.FromRgb(HexColor.Parse(settings.SecondaryHex)),
         UseCustomColors: settings.CustomColors,
         MeteorCount: settings.MeteorCount,
-        HueBlend: settings.HueBlend);
+        HueBlend: settings.HueBlend,
+        Palette: PaletteLibrary.Resolve(settings));
 }

@@ -71,6 +71,7 @@ public class GoldenPacketTests
     }
 
     // Recorded from the unmodified v1.3 engine (commit b078a15). Format: packetCount:sha256-prefix.
+    // Intentional change: the Aurora entries were re-recorded after fixing the v1.3 ring seam in Aurora.
     private static readonly Dictionary<string, string> Expected = new()
     {
         ["Rainbow-Ring20"] = "120:FFE9DB3A5703955C",
@@ -81,8 +82,8 @@ public class GoldenPacketTests
         ["Scanner-Legacy24"] = "120:9364F5E0F5B878F0",
         ["Chase-Ring20"] = "120:15C50F6844FE26EB",
         ["Chase-Legacy24"] = "120:D0AEA7612ACE61C6",
-        ["Aurora-Ring20"] = "120:B9183A08397CE674",
-        ["Aurora-Legacy24"] = "120:8C723BAEB5E75221",
+        ["Aurora-Ring20"] = "120:06FE82A15B3448B3",
+        ["Aurora-Legacy24"] = "120:84760D4297124B39",
         ["Static-Ring20"] = "42:EA8901A6B8C70314",
         ["Static-Legacy24"] = "42:EA8901A6B8C70314",
         ["Breathing-Ring20"] = "120:6E633AE065FFB80E",
@@ -91,10 +92,10 @@ public class GoldenPacketTests
         ["ChaseCustom30"] = "120:1991114DD01158D2",
         ["MeteorSingle"] = "120:9708505B956CBBCF",
         ["ScannerLegacyCustomOrder"] = "120:C94BE3F6E4069097",
-        ["AuroraReversedOrder"] = "120:ABA633BA410B4C39",
+        ["AuroraReversedOrder"] = "120:004042C69F3E6F03",
         ["BreathingWhite"] = "180:B3498A14978626FE",
-        ["StaticToAurora"] = "35:B1AEED2648782F36",
-        ["StaticToAuroraSeparateClear"] = "32:D68C4D55EA9A86B5",
+        ["StaticToAurora"] = "35:A2A64C624656D086",
+        ["StaticToAuroraSeparateClear"] = "32:1FB84C57AAED646E",
         ["StaticColorChange"] = "8:519806197F9AADCC",
         ["MixedSequence"] = "117:E1CAD6598A17C2D3",
     };

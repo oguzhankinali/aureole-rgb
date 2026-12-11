@@ -23,8 +23,9 @@ public sealed class AuroraEffect : EffectBase
     {
         double w1 = Math.Exp(-Math.Pow(Wave.RingDistance(position, phase * 0.10) / 0.24, 2));
         double w2 = Math.Exp(-Math.Pow(Wave.RingDistance(position, 0.52 - phase * 0.14) / 0.22, 2));
-        var a = Palettes.Themed(Palettes.Aurora, position * 0.8 + phase * 0.08, options);
-        var b = Palettes.Themed(Palettes.Aurora, position * 0.7 - phase * 0.07 + 0.4, options);
+        // Both bands span exactly one palette loop around the ring, so there is no seam where it closes.
+        var a = Palettes.Themed(Palettes.Aurora, position + phase * 0.08, options);
+        var b = Palettes.Themed(Palettes.Aurora, position - phase * 0.07 + 0.4, options);
         double norm = Math.Max(1, w1 + w2);
 
         var color = new ColorF(
@@ -74,10 +75,7 @@ public sealed class FireEffect : EffectBase
         double flames = Noise.Periodic(position * 8, 8, phase * 1.4);
         double flicker = Noise.Periodic(position * 8 + 3.5, 8, phase * 3.1);
         double heat = 0.6 * flames + 0.4 * flicker;
-        var color = options.UseCustomColors
-            ? Palettes.Blend(options.Secondary, options.Primary, heat, options)
-            : Palettes.Ramp(Palettes.Fire, heat);
-        return new(color, 0.3 + 0.7 * heat);
+        return new(Palettes.Heat(Palettes.Fire, heat, options), 0.3 + 0.7 * heat);
     }
 }
 
@@ -89,10 +87,7 @@ public sealed class LavaEffect : EffectBase
     public override EffectSample Sample(double position, double phase, in EffectOptions options)
     {
         double heat = Noise.Periodic(position * 4, 4, phase * 0.35);
-        var color = options.UseCustomColors
-            ? Palettes.Blend(options.Secondary, options.Primary, heat, options)
-            : Palettes.Ramp(Palettes.Lava, heat);
-        return new(color, 0.5 + 0.5 * heat);
+        return new(Palettes.Heat(Palettes.Lava, heat, options), 0.5 + 0.5 * heat);
     }
 }
 
