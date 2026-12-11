@@ -80,6 +80,7 @@ public partial class MainWindow : Window
 
         tray.Dispose();
         allowClose = true;
-        Close();
+        // Close() cannot be called while this Closing event is still being processed.
+        _ = Dispatcher.BeginInvoke(Close);
     }
 }
