@@ -27,7 +27,7 @@ public partial class MainWindow : Window
         if (!await viewModel.Shutdown())
         {
             MessageBox.Show(
-                "The hardware operation did not finish. BIOS lighting restoration is NOT confirmed. Check your lights and use Recovery after closing if needed.",
+                "The hardware operation did not finish. Lighting restoration is NOT confirmed. Check your lights and use Recovery after closing if needed.",
                 "BIOSTAR RGB Studio", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 

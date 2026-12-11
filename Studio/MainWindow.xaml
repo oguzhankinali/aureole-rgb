@@ -197,11 +197,11 @@
             </Grid>
 
             <CheckBox Margin="0,16,0,12" IsChecked="{Binding Consent}">
-                <TextBlock Text="I closed other RGB apps, disabled Dynamic Lighting and enabled BIOS breathing. I authorize lighting changes."/>
+                <TextBlock Text="I closed other RGB apps (including Vivid LED DJ), disabled Dynamic Lighting and set breathing mode in BIOS or Vivid LED DJ. I authorize lighting changes."/>
             </CheckBox>
             <WrapPanel>
                 <Button Content="Start lighting" Background="#216B73" Command="{Binding Start}"/>
-                <Button Content="Stop / restore BIOS" Command="{Binding Stop}"/>
+                <Button Content="Stop / restore lighting" Command="{Binding Stop}"/>
                 <Button Content="Save settings" Command="{Binding Save}"/>
             </WrapPanel>
             <TextBlock Margin="0,14,0,4" Foreground="{StaticResource AccentTextBrush}" Text="{Binding Status}"/>

@@ -1,3 +1,4 @@
+using Biostar.Core.Devices;
 using Biostar.Core.Session;
 
 namespace Biostar.Tests;
@@ -44,7 +45,7 @@ internal sealed class FakeController(FakeClock clock, int packetLimit = 1000) : 
 
     public string ReadState() => ++stateReads > 1 ? StateAfterRestore ?? Baseline : Baseline;
 
-    public bool IsReadyToStart(string state) => state.StartsWith("E021=02 E051=01 E6F2=00", StringComparison.Ordinal);
+    public bool IsReadyToStart(string state) => EneControllerState.IsReadyToStart(state);
 
-    public string ReadinessHint => "Restore BIOS breathing first.";
+    public string ReadinessHint => EneControllerState.ReadinessHint;
 }
