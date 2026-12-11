@@ -61,12 +61,16 @@ public sealed class MainViewModel : INotifyPropertyChanged
         ResetOrder = new RelayCommand(ResetLedOrder);
         PickPrimaryColor = new RelayCommand(hex => Hex = (string)hex!);
         PickSecondaryColor = new RelayCommand(hex => SecondaryHex = (string)hex!);
+
+        Gallery = new EffectGalleryViewModel(profile, () => Volatile.Read(ref settings), effect => Mode = effect);
+        Gallery.MarkSelected(settings.Effect);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public string DeviceTitle => $"{profile.DisplayName}  /  {profile.UsbId}";
-    public IReadOnlyList<Effect> Effects { get; } = EffectCatalog.All.Select(e => e.Id).ToArray();
+    public EffectGalleryViewModel Gallery { get; }
+    public EffectInfo SelectedEffect => EffectCatalog.Get(settings.Effect).Info;
     public IReadOnlyList<int> Rates => Settings.SupportedFps;
     public IReadOnlyList<int> MeteorCounts => Settings.SupportedMeteorCounts;
     public IReadOnlyList<ColorSwatch> Swatches { get; }
@@ -83,7 +87,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public Effect Mode
     {
         get => settings.Effect;
-        set { if (EffectCatalog.Contains(value)) Update(settings with { Effect = value }); }
+        set
+        {
+            if (!EffectCatalog.Contains(value)) return;
+            Update(settings with { Effect = value });
+            Gallery.MarkSelected(value);
+            Notify(nameof(SelectedEffect));
+        }
     }
 
     public int Speed

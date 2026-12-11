@@ -14,6 +14,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = viewModel;
         Closing += OnClosing;
+        StateChanged += (_, _) => viewModel.Gallery.IsActive = WindowState != WindowState.Minimized;
     }
 
     /// <summary>Delays closing until the session has handed lighting back to the controller.</summary>
