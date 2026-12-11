@@ -79,6 +79,19 @@ public class ProfileAndSettingsTests
     }
 
     [Fact]
+    public void SettingsWithoutTrayOptionsLoadWithSafeDefaults()
+    {
+        const string json = "{\"Effect\":5,\"Speed\":4,\"Brightness\":60,\"Hex\":\"55C9EF\",\"Fps\":50,\"SchemaVersion\":3}";
+        var settings = JsonSerializer.Deserialize<Settings>(json)!;
+
+        Assert.False(settings.CloseToTray);
+        Assert.False(settings.StartMinimized);
+        Assert.False(settings.StartLightingOnLaunch);
+        Assert.False(settings.ResumeAfterSleep);
+        SettingsValidator.Validate(settings, Device);
+    }
+
+    [Fact]
     public void AttributesReportIsParsed()
     {
         var report = new byte[Device.Format.FeatureReportLength];

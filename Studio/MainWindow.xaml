@@ -304,6 +304,20 @@
                 </Border>
             </Grid>
 
+            <!-- Tray and startup -->
+            <Border Style="{StaticResource Panel}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="Tray and startup"/>
+                    <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="11" Margin="0,2,0,8"
+                               Text="Lighting is always handed back to the controller before the PC sleeps or signs out. Click Save settings to keep these options."/>
+                    <CheckBox Margin="0,4" Content="Closing the window keeps Studio running in the tray" IsChecked="{Binding CloseToTray}"/>
+                    <CheckBox Margin="0,4" Content="Start Studio with Windows (per-user, no administrator rights)" IsChecked="{Binding StartWithWindows}"/>
+                    <CheckBox Margin="0,4" Content="Start minimized to the tray" IsChecked="{Binding StartMinimized}"/>
+                    <CheckBox Margin="0,4" Content="Start lighting when Studio opens (counts as your authorization)" IsChecked="{Binding StartLightingOnLaunch}"/>
+                    <CheckBox Margin="0,4" Content="Resume lighting after the PC wakes from sleep" IsChecked="{Binding ResumeAfterSleep}"/>
+                </StackPanel>
+            </Border>
+
             <CheckBox Margin="0,16,0,12" IsChecked="{Binding Consent}">
                 <TextBlock Text="I closed other RGB apps (including Vivid LED DJ), disabled Dynamic Lighting and set breathing mode in BIOS or Vivid LED DJ. I authorize lighting changes."/>
             </CheckBox>

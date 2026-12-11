@@ -5,8 +5,8 @@ namespace Biostar.Core.Configuration;
 
 /// <summary>
 /// User settings. This record is serialized to settings.json, so property names and defaults are
-/// part of the file format (schema version 3; Palette and CustomPalette were added later with
-/// defaults, so older files still load unchanged).
+/// part of the file format (schema version 3; Palette, CustomPalette and the tray/startup options
+/// were added later with defaults, so older files still load unchanged).
 /// </summary>
 public sealed record Settings(
     Effect Effect = Effect.Aurora,
@@ -25,7 +25,11 @@ public sealed record Settings(
     bool SeparateClear = false,
     int SchemaVersion = Settings.CurrentSchemaVersion,
     string Palette = PaletteLibrary.EffectDefaultKey,
-    string[]? CustomPalette = null)
+    string[]? CustomPalette = null,
+    bool CloseToTray = false,
+    bool StartMinimized = false,
+    bool StartLightingOnLaunch = false,
+    bool ResumeAfterSleep = false)
 {
     public const int CurrentSchemaVersion = 3;
 

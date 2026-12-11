@@ -10,6 +10,7 @@ using Biostar.Core.Devices;
 using Biostar.Core.Effects;
 using Biostar.Core.Session;
 using Biostar.Infrastructure;
+using Microsoft.Win32;
 using HexColor = Biostar.Core.Colors.HexColor;
 
 namespace Biostar.Studio;
@@ -19,6 +20,8 @@ public sealed record ColorSwatch(string Hex, Brush Brush);
 public sealed class MainViewModel : INotifyPropertyChanged
 {
     private const double SessionShutdownTimeoutMs = 5000;
+    private const int ResumeAttempts = 3;
+    private static readonly TimeSpan ResumeDelay = TimeSpan.FromSeconds(4);
     private static readonly TimeSpan FpsLogInterval = TimeSpan.FromSeconds(2);
 
     private static readonly string[] SwatchColors =
@@ -33,9 +36,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly SystemAudioMonitor audio;
     private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
 
+    private readonly StartupRegistration startup = new("BiostarRgbStudio");
+
     private Settings settings;
     private CancellationTokenSource? stop;
     private Task? running;
+    private Task? hardwareSession;
+    private bool lastSessionFailed;
+    private bool resumeAfterWake;
     private string status = "Ready — hardware is not connected";
     private string frameRate = "—";
     private string orderText;
@@ -71,9 +79,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
             () => settings,
             next => { Update(next, null); Notify(nameof(CustomColors)); },
             message => Status = message);
+
+        SystemEvents.PowerModeChanged += OnPowerModeChanged;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>Raised on the UI thread when the session starts or stops, so the tray can follow.</summary>
+    public event Action? SessionStateChanged;
 
     public string DeviceTitle => $"{profile.DisplayName}  /  {profile.UsbId}";
     public EffectGalleryViewModel Gallery { get; }
@@ -184,6 +197,57 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    public bool CloseToTray
+    {
+        get => settings.CloseToTray;
+        set => Update(settings with { CloseToTray = value });
+    }
+
+    public bool StartMinimized
+    {
+        get => settings.StartMinimized;
+        set => Update(settings with { StartMinimized = value });
+    }
+
+    public bool StartLightingOnLaunch
+    {
+        get => settings.StartLightingOnLaunch;
+        set => Update(settings with { StartLightingOnLaunch = value });
+    }
+
+    public bool ResumeAfterSleep
+    {
+        get => settings.ResumeAfterSleep;
+        set => Update(settings with { ResumeAfterSleep = value });
+    }
+
+    /// <summary>Reads and writes the per-user Run key; the registry is the single source of truth.</summary>
+    public bool StartWithWindows
+    {
+        get
+        {
+            try { return startup.IsEnabled; }
+            catch (Exception) { return false; }
+        }
+        set
+        {
+            try
+            {
+                if (value) startup.Enable($"\"{Environment.ProcessPath}\" --minimized");
+                else startup.Disable();
+            }
+            catch (Exception e)
+            {
+                Status = "Could not change Windows startup: " + e.Message;
+            }
+
+            Notify();
+        }
+    }
+
+    public bool StartsMinimized => settings.StartMinimized;
+    public bool IsRunning => Busy;
+
     public string Hex
     {
         get => settings.Hex;
@@ -217,7 +281,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public bool Busy
     {
         get => busy;
-        private set { busy = value; Notify(); RelayCommand.RefreshAll(); }
+        private set { busy = value; Notify(); RelayCommand.RefreshAll(); SessionStateChanged?.Invoke(); }
     }
 
     public string Status
@@ -235,6 +299,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>Stops a running session and waits for hardware restoration. Returns false if it did not finish in time.</summary>
     public async Task<bool> Shutdown()
     {
+        SystemEvents.PowerModeChanged -= OnPowerModeChanged;
+        resumeAfterWake = false;
         stop?.Cancel();
         audio.Dispose();
         var task = running;
@@ -248,6 +314,70 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         appLog.Error("Shutdown timeout: native operation not finished; restoration not confirmed.");
         return false;
+    }
+
+    /// <summary>Starts lighting at launch when the user enabled it; enabling that option is the consent.</summary>
+    public void StartOnLaunchIfEnabled()
+    {
+        if (!settings.StartLightingOnLaunch) return;
+        Consent = true;
+        StartSession();
+    }
+
+    /// <summary>
+    /// Stops the hardware session on the calling thread and waits until the controller is handed back.
+    /// Used where the UI cannot await: system suspend and Windows sign-out.
+    /// </summary>
+    public bool StopHardwareAndWait(TimeSpan timeout)
+    {
+        var cancellation = stop;
+        var session = Volatile.Read(ref hardwareSession);
+        if (session == null) return true;
+
+        try { cancellation?.Cancel(); }
+        catch (ObjectDisposedException) { /* The session already ended. */ }
+
+        try { return session.Wait(timeout); }
+        catch (AggregateException) { return true; } // Failures are logged by the session task itself.
+    }
+
+    private void OnPowerModeChanged(object? sender, PowerModeChangedEventArgs e)
+    {
+        // Runs on a system thread. Suspend must finish its work before the machine sleeps.
+        if (e.Mode == PowerModes.Suspend) PrepareForSuspend();
+        else if (e.Mode == PowerModes.Resume) dispatcher.InvokeAsync(ResumeAfterWakeAsync);
+    }
+
+    /// <summary>Always hands the lights back to the controller before sleep; resuming is opt-in.</summary>
+    private void PrepareForSuspend()
+    {
+        bool wasRunning = Volatile.Read(ref hardwareSession) is { IsCompleted: false };
+        resumeAfterWake = wasRunning && Volatile.Read(ref settings).ResumeAfterSleep;
+        if (!wasRunning) return;
+
+        appLog.Info("Suspend: stopping lighting before sleep.");
+        bool restored = StopHardwareAndWait(TimeSpan.FromMilliseconds(SessionShutdownTimeoutMs));
+        appLog.Info(restored ? "Suspend: lighting stopped." : "Suspend: stop did not finish in time.");
+    }
+
+    private async Task ResumeAfterWakeAsync()
+    {
+        if (!resumeAfterWake) return;
+        resumeAfterWake = false;
+        appLog.Info("Resume: restarting lighting.");
+
+        // USB devices re-enumerate after wake, so the first attempt may find the controller not ready.
+        for (int attempt = 1; attempt <= ResumeAttempts; attempt++)
+        {
+            Status = $"Resuming lighting after sleep (attempt {attempt}/{ResumeAttempts})...";
+            await Task.Delay(ResumeDelay);
+            if (running != null) await running;
+            if (!Consent || Busy) return;
+
+            StartSession();
+            await running!;
+            if (!lastSessionFailed) return;
+        }
     }
 
     private void Update(Settings next, [CallerMemberName] string? property = null)
@@ -333,7 +463,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
             var fpsLogger = new FpsLogger(log, FpsLogInterval);
             var session = new LightingSession(profile, log, () => audio.Current);
 
-            await Task.Factory.StartNew(
+            lastSessionFailed = false;
+            var hardware = Task.Factory.StartNew(
                 () => session.Run(
                     () => Volatile.Read(ref settings),
                     token,
@@ -346,6 +477,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 CancellationToken.None,
                 TaskCreationOptions.LongRunning,
                 TaskScheduler.Default);
+            Volatile.Write(ref hardwareSession, hardware);
+            await hardware;
         }
         catch (OperationCanceledException)
         {
@@ -353,11 +486,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
         catch (SessionFailedException e)
         {
+            lastSessionFailed = true;
             appLog.Error(e + "\nRestore: " + e.RestoreError);
             Status = e.Restored ? "Stopped: " + e.Message : "RESTORE NOT VERIFIED — check lighting; use Recovery if needed.";
         }
         catch (Exception e)
         {
+            lastSessionFailed = true;
             appLog.Error(e.ToString());
             Status = "Could not start / session ended: " + e.Message + ". Check lighting; retry after resolving.";
         }

@@ -5,7 +5,10 @@ namespace Biostar.Studio;
 
 public partial class MainWindow : Window
 {
+    private static readonly TimeSpan SessionEndTimeout = TimeSpan.FromSeconds(5);
+
     private readonly MainViewModel viewModel = new();
+    private readonly TrayIcon tray;
     private bool closing;
     private bool allowClose;
 
@@ -14,14 +17,57 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = viewModel;
         Closing += OnClosing;
-        StateChanged += (_, _) => viewModel.Gallery.IsActive = WindowState != WindowState.Minimized;
+        StateChanged += (_, _) => UpdateGalleryActivity();
+        IsVisibleChanged += (_, _) => UpdateGalleryActivity();
+
+        tray = new TrayIcon(
+            open: ShowFromTray,
+            startLighting: () => viewModel.Start.Execute(null),
+            stopLighting: () => viewModel.Stop.Execute(null),
+            exit: ExitApplication);
+        viewModel.SessionStateChanged += () => tray.Text = viewModel.IsRunning ? "BIOSTAR RGB Studio — lighting on" : "BIOSTAR RGB Studio";
+
+        UpdateGalleryActivity();
+        viewModel.StartOnLaunchIfEnabled();
     }
 
-    /// <summary>Delays closing until the session has handed lighting back to the controller.</summary>
+    public bool StartsMinimized => viewModel.StartsMinimized;
+
+    public void ShowFromTray()
+    {
+        Show();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+    }
+
+    /// <summary>Hands the lights back synchronously; Windows will not wait for an asynchronous close.</summary>
+    public void PrepareForSessionEnd()
+    {
+        viewModel.StopHardwareAndWait(SessionEndTimeout);
+        allowClose = true;
+    }
+
+    private void ExitApplication()
+    {
+        viewModel.CloseToTray = false;
+        Close();
+    }
+
+    private void UpdateGalleryActivity() =>
+        viewModel.Gallery.IsActive = IsVisible && WindowState != WindowState.Minimized;
+
+    /// <summary>Hides to the tray when asked to; otherwise delays closing until lighting is handed back.</summary>
     private async void OnClosing(object? sender, CancelEventArgs e)
     {
         if (allowClose) return;
         e.Cancel = true;
+
+        if (viewModel.CloseToTray)
+        {
+            Hide();
+            return;
+        }
+
         if (closing) return;
         closing = true;
 
@@ -32,6 +78,7 @@ public partial class MainWindow : Window
                 "BIOSTAR RGB Studio", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
+        tray.Dispose();
         allowClose = true;
         Close();
     }
