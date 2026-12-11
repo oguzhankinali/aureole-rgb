@@ -64,12 +64,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         Gallery = new EffectGalleryViewModel(profile, () => Volatile.Read(ref settings), effect => Mode = effect);
         Gallery.MarkSelected(settings.Effect);
+        PalettePicker = new PalettePickerViewModel(
+            () => settings,
+            next => { Update(next, null); Notify(nameof(CustomColors)); },
+            message => Status = message);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public string DeviceTitle => $"{profile.DisplayName}  /  {profile.UsbId}";
     public EffectGalleryViewModel Gallery { get; }
+    public PalettePickerViewModel PalettePicker { get; }
     public EffectInfo SelectedEffect => EffectCatalog.Get(settings.Effect).Info;
     public IReadOnlyList<int> Rates => Settings.SupportedFps;
     public IReadOnlyList<int> MeteorCounts => Settings.SupportedMeteorCounts;

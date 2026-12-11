@@ -102,7 +102,31 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-        </Style>        <ItemsPanelTemplate x:Key="WrapItems">
+        </Style>
+        <Style x:Key="PaletteChip" TargetType="Button">
+            <Setter Property="Width" Value="112"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Chip" Background="#171C25" BorderBrush="#2A3342" BorderThickness="2" CornerRadius="8" Padding="8,7">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chip" Property="BorderBrush" Value="#4A5A72"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter TargetName="Chip" Property="BorderBrush" Value="#73C8E8"/>
+                                <Setter TargetName="Chip" Property="Background" Value="#1E2C3A"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <ItemsPanelTemplate x:Key="WrapItems">
             <WrapPanel/>
         </ItemsPanelTemplate>
     </Window.Resources>
@@ -168,6 +192,34 @@
                     </ItemsControl>
                 </StackPanel>
             </Border>
+            <!-- Palettes -->
+            <Border Style="{StaticResource Panel}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock FontWeight="SemiBold" Text="PALETTE"/>
+                    <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="11" Margin="0,2,0,10"
+                               Text="Recolors every effect. Static and Breathing keep the primary color. Picking a primary/secondary color below switches to those two colors instead."/>
+                    <ItemsControl ItemsSource="{Binding PalettePicker.Options}" ItemsPanel="{StaticResource WrapItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource PaletteChip}"
+                                        Command="{Binding DataContext.PalettePicker.Select, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}">
+                                    <StackPanel>
+                                        <Border Background="{Binding Preview}" Height="14" CornerRadius="4" Margin="0,0,0,5"/>
+                                        <TextBlock Text="{Binding Name}" FontSize="11" TextAlignment="Center" Foreground="#E9EDF5"/>
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <DockPanel Margin="0,6,0,0">
+                        <Button DockPanel.Dock="Right" Content="Apply custom" Margin="10,5,0,8" Command="{Binding PalettePicker.ApplyCustom}"/>
+                        <TextBox Text="{Binding PalettePicker.CustomText, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="2 to 5 hex colors separated by commas, e.g. FF0080, 00FFFF, 6633FF"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
