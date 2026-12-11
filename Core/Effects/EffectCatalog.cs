@@ -1,23 +1,48 @@
 namespace Biostar.Core.Effects;
 
-/// <summary>Registry of all available effects. Adding an effect means adding one class and one line here.</summary>
+/// <summary>Registry of all effects, in gallery order. Adding an effect means one class and one line here.</summary>
 public static class EffectCatalog
 {
-    private static readonly Dictionary<Effect, IEffect> Effects = new IEffect[]
-    {
+    private static readonly IEffect[] Ordered =
+    [
+        // Solid
+        new StaticEffect(),
+        new BreathingEffect(),
+        new BreathingRainbowEffect(),
+        new ColorCycleEffect(),
+        new HeartbeatEffect(),
+        new StrobeEffect(),
+        // Wave
         new RainbowEffect(),
+        new AuroraEffect(),
+        new OceanEffect(),
+        new PlasmaEffect(),
+        new FireEffect(),
+        new LavaEffect(),
+        new GradientEffect(),
+        // Motion
         new MeteorEffect(),
+        new RainbowCometEffect(),
+        new TwinCometsEffect(),
         new ScannerEffect(),
         new ChaseEffect(),
-        new AuroraEffect(),
-        new StaticEffect(),
-        new BreathingEffect()
-    }.ToDictionary(effect => effect.Id);
+        new OrbitPointsEffect(),
+        new FillEffect(),
+        new PulseOutEffect(),
+        new LapFlashEffect(),
+        new CandyStripeEffect(),
+        new PoliceEffect(),
+        // Sparkle
+        new TwinkleEffect(),
+        new SparkleEffect()
+    ];
 
-    public static IReadOnlyList<Effect> All { get; } = Enum.GetValues<Effect>();
+    private static readonly Dictionary<Effect, IEffect> ById = Ordered.ToDictionary(effect => effect.Id);
 
-    public static bool Contains(Effect id) => Effects.ContainsKey(id);
+    public static IReadOnlyList<IEffect> All => Ordered;
+
+    public static bool Contains(Effect id) => ById.ContainsKey(id);
 
     public static IEffect Get(Effect id) =>
-        Effects.TryGetValue(id, out var effect) ? effect : throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown effect.");
+        ById.TryGetValue(id, out var effect) ? effect : throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown effect.");
 }

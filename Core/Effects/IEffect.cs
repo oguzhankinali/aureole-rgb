@@ -13,9 +13,22 @@ public readonly record struct EffectOptions(
     int MeteorCount,
     bool HueBlend);
 
+public enum EffectCategory
+{
+    Solid,
+    Wave,
+    Motion,
+    Sparkle
+}
+
+/// <summary>Text shown in the effect gallery.</summary>
+public sealed record EffectInfo(string Name, EffectCategory Category, string Description);
+
 public interface IEffect
 {
     Effect Id { get; }
+
+    EffectInfo Info { get; }
 
     /// <summary>True when every lamp shows one unchanging color, which can be sent as a single range update.</summary>
     bool IsConstant { get; }
@@ -25,17 +38,22 @@ public interface IEffect
     /// <summary>Phase advance per second for the given speed level (1..5).</summary>
     double BaseRate(int speed);
 
-    /// <param name="position">Slot position along the layout, 0..1.</param>
+    /// <summary>
+    /// Pure function of position and phase: the same inputs always give the same output,
+    /// so effects can be previewed without hardware and tested deterministically.
+    /// </summary>
+    /// <param name="position">Slot position along the layout, 0..1 (the layout is a closed ring).</param>
     /// <param name="phase">Accumulated animation phase.</param>
     EffectSample Sample(double position, double phase, in EffectOptions options);
 }
 
-/// <summary>Common defaults for effects that travel along the layout.</summary>
-public abstract class MovingEffect : IEffect
+/// <summary>Defaults shared by most effects: animated, reversible, standard speed curve.</summary>
+public abstract class EffectBase : IEffect
 {
     public abstract Effect Id { get; }
-    public bool IsConstant => false;
-    public bool SupportsReverse => true;
-    public double BaseRate(int speed) => 0.45 + 0.19 * speed;
+    public abstract EffectInfo Info { get; }
+    public virtual bool IsConstant => false;
+    public virtual bool SupportsReverse => true;
+    public virtual double BaseRate(int speed) => 0.45 + 0.19 * speed;
     public abstract EffectSample Sample(double position, double phase, in EffectOptions options);
 }

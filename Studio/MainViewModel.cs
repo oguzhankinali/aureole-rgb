@@ -66,7 +66,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public string DeviceTitle => $"{profile.DisplayName}  /  {profile.UsbId}";
-    public IReadOnlyList<Effect> Effects => EffectCatalog.All;
+    public IReadOnlyList<Effect> Effects { get; } = EffectCatalog.All.Select(e => e.Id).ToArray();
     public IReadOnlyList<int> Rates => Settings.SupportedFps;
     public IReadOnlyList<int> MeteorCounts => Settings.SupportedMeteorCounts;
     public IReadOnlyList<ColorSwatch> Swatches { get; }

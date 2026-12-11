@@ -13,6 +13,9 @@ public class GoldenPacketTests
 {
     private static readonly DeviceProfile Device = KnownDevices.BiostarB850MT2EDJ;
 
+    private static readonly Effect[] V13Effects =
+        [Effect.Rainbow, Effect.Meteor, Effect.Scanner, Effect.Chase, Effect.Aurora, Effect.Static, Effect.Breathing];
+
     // Runs a session; `next` may return new settings after each committed frame (index = commits so far).
     private static string Capture(Settings initial, int commits, Func<int, Settings, Settings>? next = null)
     {
@@ -43,7 +46,7 @@ public class GoldenPacketTests
 
     private static IEnumerable<(string Name, Func<string> Run)> Scenarios()
     {
-        foreach (var effect in Enum.GetValues<Effect>())
+        foreach (var effect in V13Effects)
         foreach (var layout in Enum.GetValues<LayoutKind>())
             yield return ($"{effect}-{layout}", () => Capture(new Settings(effect, Layout: layout), 40));
 
