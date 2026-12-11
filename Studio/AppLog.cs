@@ -7,6 +7,8 @@ internal sealed class AppLog(string directory)
 {
     public void Error(string message) => Append(Path.Combine(directory, "errors.log"), message);
 
+    public void Info(string message) => Append(Path.Combine(directory, "app.log"), message);
+
     /// <summary>Creates a new per-session log file and returns a writer for it.</summary>
     public Action<string> StartSession()
     {

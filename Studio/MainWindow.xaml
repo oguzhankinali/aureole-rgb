@@ -233,7 +233,8 @@
                         <TextBlock FontSize="18" FontWeight="SemiBold" Text="Effect controls"/>
                         <TextBlock Margin="0,12,0,0" Foreground="{StaticResource MutedTextBrush}" Text="Selected effect"/>
                         <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding SelectedEffect.Name}" Margin="0,2,0,2"/>
-                        <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="12" Text="{Binding SelectedEffect.Description}" Margin="0,0,0,12"/>
+                        <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="12" Text="{Binding SelectedEffect.Description}" Margin="0,0,0,4"/>
+                        <TextBlock Foreground="{StaticResource AccentTextBrush}" FontSize="11" Text="{Binding AudioStatus}" Margin="0,0,0,12"/>
 
                         <TextBlock Text="{Binding Speed, StringFormat='Speed: {0}'}"/>
                         <Slider Minimum="1" Maximum="5" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Speed}" Margin="0,4,0,12"/>

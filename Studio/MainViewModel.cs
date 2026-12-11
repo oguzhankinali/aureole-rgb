@@ -30,6 +30,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly DeviceProfile profile = KnownDevices.BiostarB850MT2EDJ;
     private readonly SettingsStore store;
     private readonly AppLog appLog;
+    private readonly SystemAudioMonitor audio;
     private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
 
     private Settings settings;
@@ -62,8 +63,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
         PickPrimaryColor = new RelayCommand(hex => Hex = (string)hex!);
         PickSecondaryColor = new RelayCommand(hex => SecondaryHex = (string)hex!);
 
-        Gallery = new EffectGalleryViewModel(profile, () => Volatile.Read(ref settings), effect => Mode = effect);
+        audio = new SystemAudioMonitor(appLog.Info);
+        Gallery = new EffectGalleryViewModel(profile, () => Volatile.Read(ref settings), () => audio.IsRunning ? audio.Current : null, effect => Mode = effect);
         Gallery.MarkSelected(settings.Effect);
+        UpdateAudioCapture();
         PalettePicker = new PalettePickerViewModel(
             () => settings,
             next => { Update(next, null); Notify(nameof(CustomColors)); },
@@ -76,6 +79,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public EffectGalleryViewModel Gallery { get; }
     public PalettePickerViewModel PalettePicker { get; }
     public EffectInfo SelectedEffect => EffectCatalog.Get(settings.Effect).Info;
+
+    /// <summary>Shown under the selected effect while music sync is active.</summary>
+    public string AudioStatus => !EffectCatalog.UsesAudio(settings.Effect) ? string.Empty
+        : audio.IsRunning ? $"♪ Listening to {audio.DeviceName} — levels only, nothing is recorded."
+        : "♪ No audio output found; previews use a demo beat.";
     public IReadOnlyList<int> Rates => Settings.SupportedFps;
     public IReadOnlyList<int> MeteorCounts => Settings.SupportedMeteorCounts;
     public IReadOnlyList<ColorSwatch> Swatches { get; }
@@ -98,6 +106,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             Update(settings with { Effect = value });
             Gallery.MarkSelected(value);
             Notify(nameof(SelectedEffect));
+            UpdateAudioCapture();
         }
     }
 
@@ -227,6 +236,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public async Task<bool> Shutdown()
     {
         stop?.Cancel();
+        audio.Dispose();
         var task = running;
         if (task == null) return true;
 
@@ -321,7 +331,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         {
             var log = appLog.StartSession();
             var fpsLogger = new FpsLogger(log, FpsLogInterval);
-            var session = new LightingSession(profile, log);
+            var session = new LightingSession(profile, log, () => audio.Current);
 
             await Task.Factory.StartNew(
                 () => session.Run(
@@ -376,6 +386,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
         FrameRate = preview.Effect == Effect.Static ? "Static · color held"
             : preview.Fps == 0 ? "Starting…"
             : $"{preview.Fps:F1} FPS · p95 {preview.P95Gap:F2} ms";
+    }
+
+    /// <summary>Listens to system audio only while a music effect is selected.</summary>
+    private void UpdateAudioCapture()
+    {
+        if (EffectCatalog.UsesAudio(settings.Effect)) audio.Start();
+        else audio.Stop();
+        Notify(nameof(AudioStatus));
     }
 
     private void ResetPreview()
