@@ -34,7 +34,14 @@ public static class EffectCatalog
         new PoliceEffect(),
         // Sparkle
         new TwinkleEffect(),
-        new SparkleEffect()
+        new SparkleEffect(),
+        // Music
+        new SpectrumEffect(),
+        new BassPulseEffect(),
+        new BeatFlashEffect(),
+        new VuMeterEffect(),
+        new BeatRippleEffect(),
+        new TrebleSparkleEffect()
     ];
 
     private static readonly Dictionary<Effect, IEffect> ById = Ordered.ToDictionary(effect => effect.Id);
@@ -42,6 +49,9 @@ public static class EffectCatalog
     public static IReadOnlyList<IEffect> All => Ordered;
 
     public static bool Contains(Effect id) => ById.ContainsKey(id);
+
+    /// <summary>True for effects that react to music, so audio capture only runs when needed.</summary>
+    public static bool UsesAudio(Effect id) => Get(id).Info.Category == EffectCategory.Music;
 
     public static IEffect Get(Effect id) =>
         ById.TryGetValue(id, out var effect) ? effect : throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown effect.");

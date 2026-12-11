@@ -28,5 +28,11 @@ public enum Effect
     Lava = 23,
     Gradient = 24,
     Twinkle = 25,
-    Sparkle = 26
+    Sparkle = 26,
+    Spectrum = 27,
+    BassPulse = 28,
+    BeatFlash = 29,
+    VuMeter = 30,
+    BeatRipple = 31,
+    TrebleSparkle = 32
 }

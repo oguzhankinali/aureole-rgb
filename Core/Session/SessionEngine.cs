@@ -1,3 +1,4 @@
+using Biostar.Core.Audio;
 using Biostar.Core.Configuration;
 using Biostar.Core.Devices;
 
@@ -13,7 +14,7 @@ public sealed class SessionEngine(DeviceProfile profile, Action<string> log)
     private const double RestoreSettleMs = 150;
 
     public void Run(ILampArrayDevice device, IDeviceStateGuard guard, IFrameClock clock, Func<Settings> settings,
-        CancellationToken stop, Action<string> status, Action<FramePreview> preview)
+        CancellationToken stop, Action<string> status, Action<FramePreview> preview, Func<AudioLevels>? audio = null)
     {
         string baseline = guard.ReadState();
         Log("Baseline " + baseline);
@@ -31,7 +32,7 @@ public sealed class SessionEngine(DeviceProfile profile, Action<string> log)
             device.SendFeatureReport(packet);
             clock.WaitUntil(clock.NowMs + TakeControlSettleMs, cancellable: false);
             status("Running — software lighting");
-            new FrameLoop(profile, device, clock, settings, stop, preview).Run();
+            new FrameLoop(profile, device, clock, settings, stop, preview, audio).Run();
         }
         catch (Exception e)
         {

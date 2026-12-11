@@ -215,6 +215,31 @@ public class SessionTests
         Assert.Contains("differs", error.RestoreError!);
     }
 
+    [Theory]
+    [InlineData(Effect.BeatFlash, true)]
+    [InlineData(Effect.Rainbow, false)]
+    public void AudioIsReadOnlyForMusicEffects(Effect effect, bool expectRead)
+    {
+        using var stop = new CancellationTokenSource();
+        var clock = new FakeClock(stop.Token);
+        var controller = new FakeController(clock);
+        int reads = 0;
+        controller.AfterSend = p => { if (p[0] == 4 && p[2] == 1) stop.Cancel(); };
+
+        new SessionEngine(Device, _ => { }).Run(controller, controller, clock, () => new Settings(effect), stop.Token, _ => { }, _ => { },
+            () => { reads++; return Biostar.Core.Audio.AudioLevels.Demo(0); });
+
+        Assert.Equal(expectRead, reads > 0);
+        if (expectRead)
+        {
+            // Demo(0) is exactly on a beat, so the flash is at full brightness.
+            var lit = controller.Packets.Where(x => x.Bytes[0] == 4)
+                .SelectMany(x => Enumerable.Range(0, 8).SelectMany(j => x.Bytes[(19 + j * 4)..(22 + j * 4)]))
+                .Max();
+            Assert.True(lit > 100);
+        }
+    }
+
     [Fact]
     public void GenericGuardAllowsStartWithoutStateChecks()
     {

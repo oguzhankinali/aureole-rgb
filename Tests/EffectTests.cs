@@ -7,10 +7,11 @@ namespace Biostar.Tests;
 public class EffectTests
 {
     // Intentional hard edge or per-lamp randomness at the seam.
-    private static readonly HashSet<Effect> SeamExempt = [Effect.Police, Effect.Fill, Effect.Twinkle, Effect.Sparkle];
+    private static readonly HashSet<Effect> SeamExempt = [Effect.Police, Effect.Fill, Effect.Twinkle, Effect.Sparkle, Effect.TrebleSparkle];
 
     private static readonly EffectOptions DefaultOptions = new(new ColorF(1, 0, 0), new ColorF(0, 0, 1), false, 2, false);
     private static readonly EffectOptions CustomOptions = new(new ColorF(1, 0.5, 0), new ColorF(0, 1, 1), true, 1, true);
+    private static readonly EffectOptions MusicOptions = DefaultOptions with { Audio = Biostar.Core.Audio.AudioLevels.Demo(3.1) };
     private static readonly EffectOptions PaletteOptions = DefaultOptions with { Palette = PaletteLibrary.BuiltIn.Single(p => p.Name == "Pastel").Colors };
 
     public static TheoryData<Effect> AllEffects() => new(Enum.GetValues<Effect>());
@@ -31,7 +32,7 @@ public class EffectTests
     public void SamplesAreFiniteAndInRange(Effect id)
     {
         var effect = EffectCatalog.Get(id);
-        foreach (var options in new[] { DefaultOptions, CustomOptions, PaletteOptions })
+        foreach (var options in new[] { DefaultOptions, CustomOptions, PaletteOptions, MusicOptions, MusicOptions with { Audio = Biostar.Core.Audio.AudioLevels.Silence } })
         foreach (double phase in Phases())
         for (int slot = 0; slot < 24; slot++)
         {
@@ -57,7 +58,7 @@ public class EffectTests
         if (SeamExempt.Contains(id)) return;
 
         var effect = EffectCatalog.Get(id);
-        foreach (var options in new[] { DefaultOptions, PaletteOptions })
+        foreach (var options in new[] { DefaultOptions, PaletteOptions, MusicOptions })
         foreach (double phase in Phases().Take(120))
         {
             var start = effect.Sample(1e-9, phase, options);

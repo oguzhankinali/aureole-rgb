@@ -1,3 +1,4 @@
+using Biostar.Core.Audio;
 using Biostar.Core.Colors;
 using Biostar.Core.Configuration;
 using Biostar.Core.Devices;
@@ -9,13 +10,13 @@ namespace Biostar.Core.Rendering;
 public sealed class FrameRenderer(DeviceProfile profile)
 {
     /// <summary>Renders one color per slot of the selected layout.</summary>
-    public void RenderSlots(Span<Rgb> slots, Settings settings, double phase)
+    public void RenderSlots(Span<Rgb> slots, Settings settings, double phase, AudioLevels audio = default)
     {
         var layout = profile.GetLayout(settings.Layout);
         if (slots.Length != layout.Count) throw new ArgumentException("Slot buffer does not match the layout.");
 
         var effect = EffectCatalog.Get(settings.Effect);
-        var options = CreateOptions(settings);
+        var options = CreateOptions(settings, audio);
 
         for (int i = 0; i < slots.Length; i++)
         {
@@ -35,11 +36,12 @@ public sealed class FrameRenderer(DeviceProfile profile)
             lamps[order[i]] = slots[i];
     }
 
-    private static EffectOptions CreateOptions(Settings settings) => new(
+    private static EffectOptions CreateOptions(Settings settings, AudioLevels audio) => new(
         Primary: ColorF.FromRgb(HexColor.Parse(settings.Hex)),
         Secondary: ColorF.FromRgb(HexColor.Parse(settings.SecondaryHex)),
         UseCustomColors: settings.CustomColors,
         MeteorCount: settings.MeteorCount,
         HueBlend: settings.HueBlend,
-        Palette: PaletteLibrary.Resolve(settings));
+        Palette: PaletteLibrary.Resolve(settings),
+        Audio: audio);
 }

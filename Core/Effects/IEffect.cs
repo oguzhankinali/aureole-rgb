@@ -1,3 +1,4 @@
+using Biostar.Core.Audio;
 using Biostar.Core.Colors;
 
 namespace Biostar.Core.Effects;
@@ -7,20 +8,23 @@ public readonly record struct EffectSample(ColorF Color, double Intensity);
 
 /// <summary>Per-frame user choices that effects may read.</summary>
 /// <param name="Palette">Palette chosen by the user, or null to let each effect use its own colors.</param>
+/// <param name="Audio">Current music levels; silence unless a music effect is active.</param>
 public readonly record struct EffectOptions(
     ColorF Primary,
     ColorF Secondary,
     bool UseCustomColors,
     int MeteorCount,
     bool HueBlend,
-    ColorF[]? Palette = null);
+    ColorF[]? Palette = null,
+    AudioLevels Audio = default);
 
 public enum EffectCategory
 {
     Solid,
     Wave,
     Motion,
-    Sparkle
+    Sparkle,
+    Music
 }
 
 /// <summary>Text shown in the effect gallery.</summary>

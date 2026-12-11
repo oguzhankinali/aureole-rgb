@@ -1,3 +1,4 @@
+using Biostar.Core.Audio;
 using Biostar.Core.Colors;
 using Biostar.Core.Configuration;
 using Biostar.Core.Devices;
@@ -27,6 +28,7 @@ internal sealed class FrameLoop
     private readonly Func<Settings> getSettings;
     private readonly CancellationToken stop;
     private readonly Action<FramePreview> preview;
+    private readonly Func<AudioLevels>? audio;
 
     private readonly byte[] packet;
     private readonly Rgb[] lamps;
@@ -45,7 +47,7 @@ internal sealed class FrameLoop
     private double frameWorkMs;
 
     public FrameLoop(DeviceProfile profile, ILampArrayDevice device, IFrameClock clock,
-        Func<Settings> getSettings, CancellationToken stop, Action<FramePreview> preview)
+        Func<Settings> getSettings, CancellationToken stop, Action<FramePreview> preview, Func<AudioLevels>? audio = null)
     {
         this.profile = profile;
         this.device = device;
@@ -53,6 +55,7 @@ internal sealed class FrameLoop
         this.getSettings = getSettings;
         this.stop = stop;
         this.preview = preview;
+        this.audio = audio;
 
         packets = new LampArrayPackets(profile.Format, profile.ChannelBudget);
         renderer = new FrameRenderer(profile);
@@ -80,7 +83,8 @@ internal sealed class FrameLoop
             double now = clock.NowMs;
             animation.Advance((now - lastTickMs) / 1000, current);
             lastTickMs = now;
-            renderer.RenderSlots(slots, current, animation.Phase);
+            var levels = audio != null && EffectCatalog.UsesAudio(current.Effect) ? audio() : default;
+            renderer.RenderSlots(slots, current, animation.Phase, levels);
             FrameRenderer.MapToLamps(lamps, slots, order);
 
             if (CanHoldConstantColor(effect, now))
