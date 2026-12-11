@@ -1,0 +1,30 @@
+using Biostar.Core.Colors;
+using Biostar.Core.Devices;
+using Biostar.Core.Effects;
+
+namespace Biostar.Core.Configuration;
+
+public static class SettingsValidator
+{
+    /// <summary>Throws <see cref="ArgumentException"/> if any value is outside what the engine and device accept.</summary>
+    public static void Validate(Settings settings, DeviceProfile profile)
+    {
+        bool valid = EffectCatalog.Contains(settings.Effect)
+            && profile.HasLayout(settings.Layout)
+            && settings.Speed is >= 1 and <= 5
+            && settings.Brightness is >= 0 and <= 100
+            && Settings.SupportedFps.Contains(settings.Fps)
+            && Settings.SupportedMeteorCounts.Contains(settings.MeteorCount)
+            && settings.SchemaVersion == Settings.CurrentSchemaVersion;
+        if (!valid) throw new ArgumentException("Invalid settings.");
+
+        HexColor.Parse(settings.Hex);
+        HexColor.Parse(settings.SecondaryHex);
+        foreach (var layout in profile.Layouts)
+            layout.ValidateOrder(settings.OrderFor(layout.Kind));
+    }
+
+    /// <summary>The validated lamp order for the currently selected layout.</summary>
+    public static int[] ActiveOrder(Settings settings, DeviceProfile profile) =>
+        profile.GetLayout(settings.Layout).ValidateOrder(settings.OrderFor(settings.Layout));
+}

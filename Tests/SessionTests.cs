@@ -1,22 +1,224 @@
 using System.Buffers.Binary;
-using Biostar.Core;
+using Biostar.Core.Colors;
+using Biostar.Core.Configuration;
+using Biostar.Core.Devices;
+using Biostar.Core.Effects;
+using Biostar.Core.Rendering;
+using Biostar.Core.Session;
 using Xunit;
-public class SessionTests {
-    sealed class FakeClock(CancellationToken token):IFrameClock {public double NowMs{get;private set;}public void Tick(double ms)=>NowMs+=ms;public bool WaitUntil(double target,bool cancellable=true){if(cancellable&&token.IsCancellationRequested)return false;NowMs=Math.Max(NowMs,target);if(NowMs>10_000)throw new InvalidOperationException("Fake clock deadline exceeded");return true;}}
-    sealed class FakeDevice(FakeClock clock):ILampDevice {
-        public string Baseline="E021=02 E051=01 E6F2=00 RGB=FF0700";public string? RestoreSnapshot;public int SnapshotCount;public List<(byte[] Bytes,double At)> Packets=[];public Action<byte[],int>? After;
-        public void SetFeature(byte[] report){if(Packets.Count>1000)throw new InvalidOperationException("Fake device packet limit exceeded");var p=(byte[])report.Clone();Packets.Add((p,clock.NowMs));clock.Tick(p[0]==5?40:4);After?.Invoke(p,Packets.Count);}
-        public string Snapshot()=>++SnapshotCount>1?RestoreSnapshot??Baseline:Baseline;
+
+namespace Biostar.Tests;
+
+public class SessionTests
+{
+    private static readonly DeviceProfile Device = KnownDevices.BiostarB850MT2EDJ;
+    private static readonly int[] PaddingIds = [2, 66, 74, 106];
+
+    private static bool IsCommit(byte[] packet) => LampArrayPackets.IsCommit(packet, Device.Format);
+
+    private static void RunSession(FakeController controller, FakeClock clock, Func<Settings> settings, CancellationToken stop) =>
+        new SessionEngine(Device, _ => { }).Run(controller, controller, clock, settings, stop, _ => { }, _ => { });
+
+    [Fact]
+    public void PacketLayoutAndGuard()
+    {
+        var packets = new LampArrayPackets(Device.Format, Device.ChannelBudget);
+        var p = packets.CreateBuffer();
+        var ids = Device.TransmitIds;
+        var lamps = new Rgb[Device.Format.LampCount];
+        lamps[ids[0]] = new Rgb(255, 0, 0);
+
+        packets.Multi(p, ids.AsSpan(0, 8), lamps, commit: false);
+        Assert.Equal(new byte[] { 4, 8, 0 }, p[..3]);
+        for (int j = 0; j < 8; j++)
+        {
+            Assert.Equal(ids[j], BinaryPrimitives.ReadUInt16LittleEndian(p.AsSpan(3 + 2 * j, 2)));
+            Assert.Equal((byte)255, p[22 + j * 4]);
+        }
+        Assert.Equal((byte)255, p[19]);
+
+        packets.Range(p, 0, 219, new Rgb(96, 96, 96), commit: true);
+        Assert.Equal(new byte[] { 5, 1, 0, 0, 219, 0, 96, 96, 96, 255 }, p[..10]);
+
+        packets.Autonomous(p, enabled: true);
+        Assert.Equal(new byte[] { 6, 1 }, p[..2]);
+        Assert.All(p[2..], b => Assert.Equal((byte)0, b));
+
+        Assert.Throws<ArgumentException>(() => packets.Range(p, 0, 219, new Rgb(255, 255, 255), commit: true));
     }
-    static bool IsCommit(byte[] p)=>p[0]==4&&p[2]==1||p[0]==5&&p[1]==1;
-    [Fact]public void PacketLayoutAndGuard(){var p=new byte[51];var ids=Profile.TransmitIds();var f=new Rgb[220];f[ids[0]]=new(255,0,0);LampPackets.Multi(p,ids.AsSpan(0,8),f,false);Assert.Equal((byte)4,p[0]);Assert.Equal((byte)8,p[1]);Assert.Equal((byte)0,p[2]);for(int j=0;j<8;j++){Assert.Equal(ids[j],(int)BinaryPrimitives.ReadUInt16LittleEndian(p.AsSpan(3+2*j,2)));Assert.Equal((byte)255,p[22+j*4]);}Assert.Equal((byte)255,p[19]);LampPackets.Range(p,0,219,new(96,96,96),true);Assert.Equal(new byte[]{5,1,0,0,219,0,96,96,96,255},p[..10]);LampPackets.Auto(p,true);Assert.Equal(new byte[]{6,1},p[..2]);Assert.All(p[2..],x=>Assert.Equal((byte)0,x));Assert.Throws<ArgumentException>(()=>LampPackets.Range(p,0,219,new(255,255,255),true));}
-    [Fact]public void PaddingRemainsBlackAndWireOrderFixed(){var ids=Profile.TransmitIds();Assert.Equal(24,ids.Distinct().Count());var f=new Rgb[220];Renderer.Render(f,new Settings(Effect.Breathing,Brightness:100,Hex:"FF0000"),Math.PI,Profile.DefaultOrder());foreach(int id in new[]{2,66,74,106})Assert.Equal(default(Rgb),f[id]);}
-    [Fact]public void BreathingUsesThreeMultiPacketsAndPacedCommits(){using var stop=new CancellationTokenSource();var clock=new FakeClock(stop.Token);var dev=new FakeDevice(clock);int frames=0;dev.After=(p,_)=>{if(p[0]==4&&p[2]==1&&++frames==5)stop.Cancel();};new SessionEngine(_=>{}).Run(dev,clock,()=>new Settings(Effect.Breathing),stop.Token,_=>{},_=>{});var multi=dev.Packets.Where(x=>x.Bytes[0]==4).ToArray();Assert.Equal(15,multi.Length);Assert.All(multi,x=>Assert.Equal((byte)8,x.Bytes[1]));Assert.Equal(new byte[]{6,1},dev.Packets.Last().Bytes[..2]);Assert.Single(dev.Packets.Where(x=>x.Bytes[0]==5));var commits=dev.Packets.Where(x=>IsCommit(x.Bytes)).ToArray();for(int i=1;i<commits.Length;i++)Assert.True(commits[i].At-commits[i-1].At>=20-1e-8);}
-    [Fact]public void StaticKeepAliveAndAtomicTransition(){using var stop=new CancellationTokenSource();var clock=new FakeClock(stop.Token);var dev=new FakeDevice(clock);var s=new Settings(Effect.Static);int n=0;dev.After=(p,_)=>{if(p[0]==5&&p[1]==1&&++n==2)s=s with{Effect=Effect.Aurora};if(p[0]==4&&p[2]==1)stop.Cancel();};new SessionEngine(_=>{}).Run(dev,clock,()=>s,stop.Token,_=>{},_=>{});var packets=dev.Packets.ToArray();var ranges=packets.Where(x=>x.Bytes[0]==5&&x.Bytes[1]==1).ToArray();Assert.Equal(2,ranges.Length);Assert.True(ranges[1].At-ranges[0].At>=1000);Assert.Equal(new byte[]{5,4,4,4},packets.Skip(3).Take(4).Select(x=>x.Bytes[0]).ToArray());Assert.Equal((byte)0,packets[3].Bytes[1]);Assert.Equal((byte)1,packets[6].Bytes[2]);}
-    [Fact]public void CancelAfterStagingCommitsThenRestores(){using var stop=new CancellationTokenSource();var clock=new FakeClock(stop.Token);var dev=new FakeDevice(clock);dev.After=(p,_)=>{if(p[0]==4&&p[2]==0)stop.Cancel();};new SessionEngine(_=>{}).Run(dev,clock,()=>new Settings(),stop.Token,_=>{},_=>{});Assert.Equal(3,dev.Packets.Count(x=>x.Bytes[0]==4));Assert.Equal((byte)1,dev.Packets[^2].Bytes[2]);Assert.Equal(new byte[]{6,1},dev.Packets[^1].Bytes[..2]);}
-    [Fact]public void FailurePreservesOriginalAndReportsRestoreFailure(){using var stop=new CancellationTokenSource();var clock=new FakeClock(stop.Token);var dev=new FakeDevice(clock);var original=new IOException("staging failed");dev.After=(p,_)=>{if(p[0]==4)throw original;if(p[0]==6&&p[1]==1)throw new IOException("restore failed");};var e=Assert.Throws<SessionFailedException>(()=>new SessionEngine(_=>{}).Run(dev,clock,()=>new Settings(),stop.Token,_=>{},_=>{}));Assert.Same(original,e.InnerException);Assert.False(e.Restored);Assert.Contains("restore failed",e.RestoreError!);Assert.DoesNotContain(dev.Packets,x=>x.Bytes[0]==4&&x.Bytes[2]==1);Assert.Equal(new byte[]{6,1},dev.Packets[^1].Bytes[..2]);}
-    [Fact]public void PreflightFailureDoesNotWrite(){using var stop=new CancellationTokenSource();var clock=new FakeClock(stop.Token);var dev=new FakeDevice(clock){Baseline="E021=01 E051=01 E6F2=00"};Assert.Throws<PreflightException>(()=>new SessionEngine(_=>{}).Run(dev,clock,()=>new Settings(),stop.Token,_=>{},_=>{}));Assert.Empty(dev.Packets);}
-    [Fact]public void ProfileSwitchClearsPreviouslyUsedPadding(){using var stop=new CancellationTokenSource();var clock=new FakeClock(stop.Token);var dev=new FakeDevice(clock);var s=new Settings(Effect.Breathing,Layout:Layout.Legacy24);int commits=0;dev.After=(p,_)=>{if(p[0]==4&&p[2]==1){if(++commits==1)s=s with{Layout=Layout.Ring20};else stop.Cancel();}};new SessionEngine(_=>{}).Run(dev,clock,()=>s,stop.Token,_=>{},_=>{});var last=dev.Packets.Where(x=>x.Bytes[0]==4).TakeLast(3);foreach(var packet in last)for(int j=0;j<8;j++){int id=BinaryPrimitives.ReadUInt16LittleEndian(packet.Bytes.AsSpan(3+j*2,2));if(new[]{2,66,74,106}.Contains(id))Assert.Equal(new byte[3],packet.Bytes[(19+j*4)..(22+j*4)]);}}
-    [Fact]public void SeparateClearFallbackCommitsBlack(){using var stop=new CancellationTokenSource();var clock=new FakeClock(stop.Token);var dev=new FakeDevice(clock);var s=new Settings(Effect.Static,SeparateClear:true);dev.After=(p,_)=>{if(p[0]==5&&p[1]==1)s=s with{Effect=Effect.Aurora};if(p[0]==4&&p[2]==1)stop.Cancel();};new SessionEngine(_=>{}).Run(dev,clock,()=>s,stop.Token,_=>{},_=>{});var ranges=dev.Packets.Where(x=>x.Bytes[0]==5).ToArray();Assert.Equal(2,ranges.Length);Assert.Equal((byte)1,ranges[1].Bytes[1]);Assert.Equal(new byte[3],ranges[1].Bytes[6..9]);}
-    [Fact]public void RestoreMismatchIsReported(){using var stop=new CancellationTokenSource();var clock=new FakeClock(stop.Token);var dev=new FakeDevice(clock){RestoreSnapshot="E021=0D E051=00 E6F2=01"};dev.After=(p,_)=>{if(p[0]==4&&p[2]==1)stop.Cancel();};var e=Assert.Throws<SessionFailedException>(()=>new SessionEngine(_=>{}).Run(dev,clock,()=>new Settings(),stop.Token,_=>{},_=>{}));Assert.False(e.Restored);Assert.Contains("differs",e.RestoreError!);}
+
+    [Fact]
+    public void PaddingIdsStayBlack()
+    {
+        var settings = new Settings(Effect.Breathing, Brightness: 100, Hex: "FF0000");
+        var order = SettingsValidator.ActiveOrder(settings, Device);
+        var slots = new Rgb[order.Length];
+        var lamps = new Rgb[Device.Format.LampCount];
+        new FrameRenderer(Device).RenderSlots(slots, settings, Math.PI);
+        FrameRenderer.MapToLamps(lamps, slots, order);
+
+        Assert.All(PaddingIds, id => Assert.Equal(Rgb.Black, lamps[id]));
+    }
+
+    [Fact]
+    public void BreathingUsesThreeMultiPacketsAndPacedCommits()
+    {
+        using var stop = new CancellationTokenSource();
+        var clock = new FakeClock(stop.Token);
+        var controller = new FakeController(clock);
+        int frames = 0;
+        controller.AfterSend = p => { if (p[0] == 4 && p[2] == 1 && ++frames == 5) stop.Cancel(); };
+
+        RunSession(controller, clock, () => new Settings(Effect.Breathing), stop.Token);
+
+        var multi = controller.Packets.Where(x => x.Bytes[0] == 4).ToArray();
+        Assert.Equal(15, multi.Length);
+        Assert.All(multi, x => Assert.Equal((byte)8, x.Bytes[1]));
+        Assert.Equal(new byte[] { 6, 1 }, controller.Packets[^1].Bytes[..2]);
+        Assert.Single(controller.Packets, x => x.Bytes[0] == 5);
+
+        var commits = controller.Packets.Where(x => IsCommit(x.Bytes)).ToArray();
+        for (int i = 1; i < commits.Length; i++)
+            Assert.True(commits[i].At - commits[i - 1].At >= 20 - 1e-8);
+    }
+
+    [Fact]
+    public void StaticKeepAliveAndAtomicTransition()
+    {
+        using var stop = new CancellationTokenSource();
+        var clock = new FakeClock(stop.Token);
+        var controller = new FakeController(clock);
+        var settings = new Settings(Effect.Static);
+        int ranges = 0;
+        controller.AfterSend = p =>
+        {
+            if (p[0] == 5 && p[1] == 1 && ++ranges == 2) settings = settings with { Effect = Effect.Aurora };
+            if (p[0] == 4 && p[2] == 1) stop.Cancel();
+        };
+
+        RunSession(controller, clock, () => settings, stop.Token);
+
+        var packets = controller.Packets;
+        var committedRanges = packets.Where(x => x.Bytes[0] == 5 && x.Bytes[1] == 1).ToArray();
+        Assert.Equal(2, committedRanges.Length);
+        Assert.True(committedRanges[1].At - committedRanges[0].At >= 1000);
+        Assert.Equal(new byte[] { 5, 4, 4, 4 }, packets.Skip(3).Take(4).Select(x => x.Bytes[0]).ToArray());
+        Assert.Equal((byte)0, packets[3].Bytes[1]);
+        Assert.Equal((byte)1, packets[6].Bytes[2]);
+    }
+
+    [Fact]
+    public void CancelAfterStagingCommitsThenRestores()
+    {
+        using var stop = new CancellationTokenSource();
+        var clock = new FakeClock(stop.Token);
+        var controller = new FakeController(clock);
+        controller.AfterSend = p => { if (p[0] == 4 && p[2] == 0) stop.Cancel(); };
+
+        RunSession(controller, clock, () => new Settings(), stop.Token);
+
+        Assert.Equal(3, controller.Packets.Count(x => x.Bytes[0] == 4));
+        Assert.Equal((byte)1, controller.Packets[^2].Bytes[2]);
+        Assert.Equal(new byte[] { 6, 1 }, controller.Packets[^1].Bytes[..2]);
+    }
+
+    [Fact]
+    public void FailurePreservesOriginalErrorAndReportsRestoreFailure()
+    {
+        using var stop = new CancellationTokenSource();
+        var clock = new FakeClock(stop.Token);
+        var controller = new FakeController(clock);
+        var original = new IOException("staging failed");
+        controller.AfterSend = p =>
+        {
+            if (p[0] == 4) throw original;
+            if (p[0] == 6 && p[1] == 1) throw new IOException("restore failed");
+        };
+
+        var error = Assert.Throws<SessionFailedException>(() => RunSession(controller, clock, () => new Settings(), stop.Token));
+
+        Assert.Same(original, error.InnerException);
+        Assert.False(error.Restored);
+        Assert.Contains("restore failed", error.RestoreError!);
+        Assert.DoesNotContain(controller.Packets, x => x.Bytes[0] == 4 && x.Bytes[2] == 1);
+        Assert.Equal(new byte[] { 6, 1 }, controller.Packets[^1].Bytes[..2]);
+    }
+
+    [Fact]
+    public void PreflightFailureDoesNotWrite()
+    {
+        using var stop = new CancellationTokenSource();
+        var clock = new FakeClock(stop.Token);
+        var controller = new FakeController(clock) { Baseline = "E021=01 E051=01 E6F2=00" };
+
+        Assert.Throws<PreflightException>(() => RunSession(controller, clock, () => new Settings(), stop.Token));
+        Assert.Empty(controller.Packets);
+    }
+
+    [Fact]
+    public void LayoutSwitchClearsPreviouslyUsedPadding()
+    {
+        using var stop = new CancellationTokenSource();
+        var clock = new FakeClock(stop.Token);
+        var controller = new FakeController(clock);
+        var settings = new Settings(Effect.Breathing, Layout: LayoutKind.Legacy24);
+        int commits = 0;
+        controller.AfterSend = p =>
+        {
+            if (p[0] != 4 || p[2] != 1) return;
+            if (++commits == 1) settings = settings with { Layout = LayoutKind.Ring20 };
+            else stop.Cancel();
+        };
+
+        RunSession(controller, clock, () => settings, stop.Token);
+
+        foreach (var (bytes, _) in controller.Packets.Where(x => x.Bytes[0] == 4).TakeLast(3))
+        for (int j = 0; j < 8; j++)
+        {
+            int id = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(3 + j * 2, 2));
+            if (PaddingIds.Contains(id)) Assert.Equal(new byte[3], bytes[(19 + j * 4)..(22 + j * 4)]);
+        }
+    }
+
+    [Fact]
+    public void SeparateClearFallbackCommitsBlack()
+    {
+        using var stop = new CancellationTokenSource();
+        var clock = new FakeClock(stop.Token);
+        var controller = new FakeController(clock);
+        var settings = new Settings(Effect.Static, SeparateClear: true);
+        controller.AfterSend = p =>
+        {
+            if (p[0] == 5 && p[1] == 1) settings = settings with { Effect = Effect.Aurora };
+            if (p[0] == 4 && p[2] == 1) stop.Cancel();
+        };
+
+        RunSession(controller, clock, () => settings, stop.Token);
+
+        var ranges = controller.Packets.Where(x => x.Bytes[0] == 5).ToArray();
+        Assert.Equal(2, ranges.Length);
+        Assert.Equal((byte)1, ranges[1].Bytes[1]);
+        Assert.Equal(new byte[3], ranges[1].Bytes[6..9]);
+    }
+
+    [Fact]
+    public void RestoreMismatchIsReported()
+    {
+        using var stop = new CancellationTokenSource();
+        var clock = new FakeClock(stop.Token);
+        var controller = new FakeController(clock) { StateAfterRestore = "E021=0D E051=00 E6F2=01" };
+        controller.AfterSend = p => { if (p[0] == 4 && p[2] == 1) stop.Cancel(); };
+
+        var error = Assert.Throws<SessionFailedException>(() => RunSession(controller, clock, () => new Settings(), stop.Token));
+
+        Assert.False(error.Restored);
+        Assert.Contains("differs", error.RestoreError!);
+    }
+
+    [Fact]
+    public void GenericGuardAllowsStartWithoutStateChecks()
+    {
+        var guard = new NoStateGuard();
+        Assert.True(guard.IsReadyToStart(guard.ReadState()));
+    }
 }

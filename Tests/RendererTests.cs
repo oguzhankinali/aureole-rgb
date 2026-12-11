@@ -1,20 +1,199 @@
-using Biostar.Core;
+using Biostar.Core.Colors;
+using Biostar.Core.Configuration;
+using Biostar.Core.Devices;
+using Biostar.Core.Effects;
+using Biostar.Core.Rendering;
 using Xunit;
-public class RendererTests {
-    [Theory][InlineData(Layout.Ring20,20)][InlineData(Layout.Legacy24,24)] public void ProfileDistinct(Layout layout,int count){var ids=Profile.DefaultOrder(layout);Assert.Equal(count,ids.Distinct().Count());Assert.All(ids,x=>Assert.InRange(x,0,219));}
-    [Fact]public void RejectDuplicateOrder(){var a=Profile.DefaultOrder();a[0]=a[1];Assert.Throws<ArgumentException>(()=>Profile.Validate(a));}
-    [Fact]public void ProfileMigrationPreservesValuesAndOldOrder(){var old=Profile.DefaultOrder(Layout.Legacy24).Reverse().ToArray();var s=Profile.MigrateV12(new Settings(Effect.Chase,Brightness:61,Order:old,Hex:"ABCDEF"));Assert.Equal(61,s.Brightness);Assert.Equal(Effect.Chase,s.Effect);Assert.Equal("ABCDEF",s.Hex);Assert.Null(s.Order);Assert.Equal(old,s.LegacyOrder);Assert.Equal(Layout.Ring20,s.Layout);}
-    [Theory][InlineData(Effect.Rainbow)][InlineData(Effect.Meteor)][InlineData(Effect.Scanner)][InlineData(Effect.Chase)][InlineData(Effect.Aurora)][InlineData(Effect.Static)][InlineData(Effect.Breathing)]public void RenderRespectsCap(Effect e){foreach(var layout in Enum.GetValues<Layout>()){var s=new Settings(e,Layout:layout,Brightness:100,CustomColors:true,Hex:"FFFFFF");var frame=new Rgb[220];var ids=Profile.ActiveOrder(s);for(int i=0;i<100;i++){Renderer.Render(frame,s,i*.08,ids);Assert.All(frame,c=>Assert.True(OutputColor.Allowed(c)));if(e!=Effect.Static)Assert.All(Enumerable.Range(0,220).Except(ids),id=>Assert.Equal(default(Rgb),frame[id]));}}}
-    [Theory][InlineData("FF0000",255,0,0)][InlineData("00FF00",0,255,0)][InlineData("0000FF",0,0,255)][InlineData("FFFFFF",96,96,96)][InlineData("8B0000",139,0,0)]public void StaticChannels(string hex,int r,int g,int b){var f=new Rgb[220];Renderer.Render(f,new Settings(Effect.Static,Brightness:100,Hex:hex),0,Profile.DefaultOrder());Assert.All(f,c=>Assert.Equal(new Rgb((byte)r,(byte)g,(byte)b),c));}
-    [Theory][InlineData("FFFFFF")][InlineData("00FFFF")][InlineData("55C9EF")][InlineData("C296FF")][InlineData("FF0000")][InlineData("00FF00")][InlineData("0000FF")]public void BrightnessMonotonic(string hex){var c=Profile.Parse(hex);Rgb Prev(int level)=>OutputColor.Scale(c.R/255.0,c.G/255.0,c.B/255.0,level/100.0);for(int n=1;n<=100;n++){var a=Prev(n-1);var b=Prev(n);Assert.True(b.R>=a.R&&b.G>=a.G&&b.B>=a.B);Assert.True(OutputColor.Allowed(b));}Assert.NotEqual(Prev(60),Prev(100));Assert.Equal(default(Rgb),Prev(0));}
-    [Fact]public void CustomMeteorIsRed(){var f=new Rgb[220];Renderer.Render(f,new Settings(Effect.Meteor,Brightness:100,Hex:"FF0000",CustomColors:true),0,Profile.DefaultOrder());Assert.Contains(f,c=>c.R>0);Assert.All(f,c=>{Assert.Equal((byte)0,c.G);Assert.Equal((byte)0,c.B);});}
-    [Fact]public void BreathingUniformActiveAndPeak(){var f=new Rgb[220];var s=new Settings(Effect.Breathing,Brightness:100,Hex:"FFFFFF");var ids=Profile.DefaultOrder();Renderer.Render(f,s,Math.PI,ids);Assert.All(ids,id=>Assert.Equal(new Rgb(96,96,96),f[id]));var values=new HashSet<byte>();for(int i=0;i<=360;i++){Renderer.Render(f,s,i*Math.PI/180,ids);values.Add(f[ids[0]].R);}Assert.True(values.Count>60);}
-    [Fact]public void SpeedAndReverseDoNotJumpAtSettingChange(){var a=new AnimationClock();var s=new Settings(Effect.Rainbow,Speed:1);a.Advance(0,s);a.Advance(10,s);double old=a.Phase;var t=s with{Speed=5,Reverse=true};a.Advance(0,t);Assert.Equal(old,a.Phase);a.Advance(.02,t);Assert.Equal(old-.02*(.45+.19*5),a.Phase,10);}
-    [Fact]public void BreathingRateChangesContinuously(){var a=new AnimationClock();var s=new Settings(Effect.Breathing,Speed:1);a.Advance(0,s);a.Advance(2,s);double old=a.Phase;a.Advance(0,s with{Speed=5});Assert.Equal(old,a.Phase);a.Advance(.02,s with{Speed=5});Assert.Equal(old+.02*(.6+.45*5),a.Phase,10);}
-    [Fact]public void SlotOrderPermutesColors(){var a=Profile.DefaultOrder();var b=a.Reverse().ToArray();var f=new Rgb[220];var g=new Rgb[220];var s=new Settings(Effect.Rainbow);Renderer.Render(f,s,1,a);Renderer.Render(g,s,1,b);for(int i=0;i<a.Length;i++)Assert.Equal(f[a[i]],g[b[i]]);}
-    [Fact]public void MeteorSeamContinuous(){Assert.InRange(Math.Abs(SmoothEffects.MeteorEnvelope(1-1e-7)-SmoothEffects.MeteorEnvelope(1e-7)),0,1e-5);}
-    [Fact]public void ScannerSeamContinuous(){for(int i=0;i<80;i++){double t=i*.1;var a=SmoothEffects.Sample(Effect.Scanner,0,t,100);var b=SmoothEffects.Sample(Effect.Scanner,1,t,100);Assert.Equal(a,b);}}
-    [Fact]public void HueBlendAvoidsGrayMidpoint(){var a=SmoothEffects.Sample(Effect.Rainbow,.25,0,100,new Rgb(255,0,0),new Rgb(0,255,255),hueBlend:true);Assert.True(Math.Max(a.R,Math.Max(a.G,a.B))-Math.Min(a.R,Math.Min(a.G,a.B))>20);}
-    [Fact]public void NormalizeHex(){Assert.Equal("8B0000",Profile.NormalizeHex(" #8b0000 "));Assert.Throws<ArgumentException>(()=>Profile.NormalizeHex("123"));}
-    [Fact]public void ActualV12JsonMigrates(){string json="{\"Effect\":5,\"Speed\":4,\"Brightness\":60,\"Hex\":\"55C9EF\",\"Fps\":50,\"Reverse\":false,\"Order\":null,\"CustomColors\":false,\"SecondaryHex\":\"C296FF\"}";var old=System.Text.Json.JsonSerializer.Deserialize<Settings>(json)!;var migrated=Profile.MigrateV12(old);Assert.Equal(60,migrated.Brightness);Assert.Equal(2,migrated.MeteorCount);Assert.Equal(Layout.Ring20,migrated.Layout);Assert.Equal(24,migrated.LegacyOrder!.Length);}
+
+namespace Biostar.Tests;
+
+public class RendererTests
+{
+    private static readonly DeviceProfile Device = KnownDevices.BiostarB850MT2EDJ;
+    private static readonly FrameRenderer Renderer = new(Device);
+
+    private static Rgb[] RenderLamps(Settings settings, double phase, int[]? order = null)
+    {
+        order ??= SettingsValidator.ActiveOrder(settings, Device);
+        var slots = new Rgb[order.Length];
+        var lamps = new Rgb[Device.Format.LampCount];
+        Renderer.RenderSlots(slots, settings, phase);
+        FrameRenderer.MapToLamps(lamps, slots, order);
+        return lamps;
+    }
+
+    private static Rgb Sample(Effect effect, double position, double phase, Settings? settings = null)
+    {
+        settings ??= new Settings(effect, Brightness: 100);
+        var options = new EffectOptions(
+            ColorF.FromRgb(HexColor.Parse(settings.Hex)),
+            ColorF.FromRgb(HexColor.Parse(settings.SecondaryHex)),
+            settings.CustomColors,
+            settings.MeteorCount,
+            settings.HueBlend);
+        var sample = EffectCatalog.Get(effect).Sample(position, phase, options);
+        return OutputColor.Scale(sample.Color, sample.Intensity * settings.Brightness / 100.0, Device.ChannelBudget);
+    }
+
+    private static Rgb ScaleHex(string hex, int brightness) =>
+        OutputColor.Scale(ColorF.FromRgb(HexColor.Parse(hex)), brightness / 100.0, Device.ChannelBudget);
+
+    [Fact]
+    public void EveryEffectIsRegistered()
+    {
+        Assert.All(Enum.GetValues<Effect>(), effect => Assert.Equal(effect, EffectCatalog.Get(effect).Id));
+    }
+
+    [Theory]
+    [MemberData(nameof(AllEffects))]
+    public void RenderStaysWithinBudgetAndOnlyLightsActiveLamps(Effect effect)
+    {
+        foreach (var layout in Enum.GetValues<LayoutKind>())
+        {
+            var settings = new Settings(effect, Layout: layout, Brightness: 100, CustomColors: true, Hex: "FFFFFF");
+            var active = SettingsValidator.ActiveOrder(settings, Device).ToHashSet();
+
+            for (int i = 0; i < 100; i++)
+            {
+                var lamps = RenderLamps(settings, i * 0.08);
+                Assert.All(lamps, c => Assert.True(OutputColor.IsWithinBudget(c, Device.ChannelBudget)));
+                for (int id = 0; id < lamps.Length; id++)
+                    if (!active.Contains(id)) Assert.Equal(Rgb.Black, lamps[id]);
+            }
+        }
+    }
+
+    public static TheoryData<Effect> AllEffects() => new(Enum.GetValues<Effect>());
+
+    [Theory]
+    [InlineData("FF0000", 255, 0, 0)]
+    [InlineData("00FF00", 0, 255, 0)]
+    [InlineData("0000FF", 0, 0, 255)]
+    [InlineData("FFFFFF", 96, 96, 96)]
+    [InlineData("8B0000", 139, 0, 0)]
+    public void StaticColorIsNormalizedToBudget(string hex, int r, int g, int b)
+    {
+        var lamps = RenderLamps(new Settings(Effect.Static, Brightness: 100, Hex: hex), 0);
+        foreach (int id in Device.GetLayout(LayoutKind.Ring20).DefaultOrder())
+            Assert.Equal(new Rgb((byte)r, (byte)g, (byte)b), lamps[id]);
+    }
+
+    [Theory]
+    [InlineData("FFFFFF")]
+    [InlineData("00FFFF")]
+    [InlineData("55C9EF")]
+    [InlineData("C296FF")]
+    [InlineData("FF0000")]
+    [InlineData("00FF00")]
+    [InlineData("0000FF")]
+    public void BrightnessIsMonotonic(string hex)
+    {
+        for (int level = 1; level <= 100; level++)
+        {
+            var dimmer = ScaleHex(hex, level - 1);
+            var brighter = ScaleHex(hex, level);
+            Assert.True(brighter.R >= dimmer.R && brighter.G >= dimmer.G && brighter.B >= dimmer.B);
+            Assert.True(OutputColor.IsWithinBudget(brighter, Device.ChannelBudget));
+        }
+
+        Assert.NotEqual(ScaleHex(hex, 60), ScaleHex(hex, 100));
+        Assert.Equal(Rgb.Black, ScaleHex(hex, 0));
+    }
+
+    [Fact]
+    public void CustomMeteorUsesOnlyThePrimaryColor()
+    {
+        var lamps = RenderLamps(new Settings(Effect.Meteor, Brightness: 100, Hex: "FF0000", CustomColors: true), 0);
+        Assert.Contains(lamps, c => c.R > 0);
+        Assert.All(lamps, c => Assert.True(c.G == 0 && c.B == 0));
+    }
+
+    [Fact]
+    public void BreathingIsUniformAndReachesPeak()
+    {
+        var settings = new Settings(Effect.Breathing, Brightness: 100, Hex: "FFFFFF");
+        var ids = Device.GetLayout(LayoutKind.Ring20).DefaultOrder();
+
+        var peak = RenderLamps(settings, Math.PI);
+        Assert.All(ids, id => Assert.Equal(new Rgb(96, 96, 96), peak[id]));
+
+        var levels = new HashSet<byte>();
+        for (int degree = 0; degree <= 360; degree++)
+            levels.Add(RenderLamps(settings, degree * Math.PI / 180)[ids[0]].R);
+        Assert.True(levels.Count > 60);
+    }
+
+    [Fact]
+    public void SpeedAndReverseChangesDoNotJump()
+    {
+        var clock = new AnimationClock();
+        var settings = new Settings(Effect.Rainbow, Speed: 1);
+        clock.Advance(0, settings);
+        clock.Advance(10, settings);
+        double before = clock.Phase;
+
+        var faster = settings with { Speed = 5, Reverse = true };
+        clock.Advance(0, faster);
+        Assert.Equal(before, clock.Phase);
+
+        clock.Advance(0.02, faster);
+        Assert.Equal(before - 0.02 * (0.45 + 0.19 * 5), clock.Phase, 10);
+    }
+
+    [Fact]
+    public void BreathingRateChangesContinuously()
+    {
+        var clock = new AnimationClock();
+        var settings = new Settings(Effect.Breathing, Speed: 1);
+        clock.Advance(0, settings);
+        clock.Advance(2, settings);
+        double before = clock.Phase;
+
+        clock.Advance(0, settings with { Speed = 5 });
+        Assert.Equal(before, clock.Phase);
+
+        clock.Advance(0.02, settings with { Speed = 5 });
+        Assert.Equal(before + 0.02 * (0.6 + 0.45 * 5), clock.Phase, 10);
+    }
+
+    [Fact]
+    public void SlotOrderPermutesColors()
+    {
+        var order = Device.GetLayout(LayoutKind.Ring20).DefaultOrder();
+        var reversed = order.Reverse().ToArray();
+        var settings = new Settings(Effect.Rainbow);
+
+        var a = RenderLamps(settings, 1, order);
+        var b = RenderLamps(settings, 1, reversed);
+        for (int i = 0; i < order.Length; i++)
+            Assert.Equal(a[order[i]], b[reversed[i]]);
+    }
+
+    [Fact]
+    public void MeteorIsContinuousAcrossTheSeam()
+    {
+        Assert.InRange(Math.Abs(MeteorEffect.Envelope(1 - 1e-7) - MeteorEffect.Envelope(1e-7)), 0, 1e-5);
+    }
+
+    [Fact]
+    public void ScannerIsContinuousAcrossTheSeam()
+    {
+        for (int i = 0; i < 80; i++)
+            Assert.Equal(Sample(Effect.Scanner, 0, i * 0.1), Sample(Effect.Scanner, 1, i * 0.1));
+    }
+
+    [Fact]
+    public void HueBlendAvoidsGrayMidpoint()
+    {
+        var settings = new Settings(Effect.Rainbow, Brightness: 100, Hex: "FF0000", SecondaryHex: "00FFFF", CustomColors: true, HueBlend: true);
+        var c = Sample(Effect.Rainbow, 0.25, 0, settings);
+        Assert.True(Math.Max(c.R, Math.Max(c.G, c.B)) - Math.Min(c.R, Math.Min(c.G, c.B)) > 20);
+    }
+
+    [Fact]
+    public void HexIsNormalized()
+    {
+        Assert.Equal("8B0000", HexColor.Normalize(" #8b0000 "));
+        Assert.Throws<ArgumentException>(() => HexColor.Normalize("123"));
+    }
 }

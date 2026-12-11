@@ -1,61 +1,34 @@
 using System.Security.Cryptography;
-using Biostar.Core;
+using Biostar.Core.Configuration;
+using Biostar.Core.Devices;
+using Biostar.Core.Effects;
+using Biostar.Core.Session;
 using Xunit;
+
+namespace Biostar.Tests;
 
 // Locks the exact HID report stream (bytes and pacing) produced by v1.3 so that
 // refactoring cannot silently change what is sent to the controller.
 public class GoldenPacketTests
 {
-    private sealed class RecordingClock(CancellationToken token) : IFrameClock
-    {
-        public double NowMs { get; private set; }
-
-        public void Advance(double ms) => NowMs += ms;
-
-        public bool WaitUntil(double target, bool cancellable = true)
-        {
-            if (cancellable && token.IsCancellationRequested) return false;
-            NowMs = Math.Max(NowMs, target);
-            if (NowMs > 600_000) throw new InvalidOperationException("Clock limit exceeded");
-            return true;
-        }
-    }
-
-    private sealed class RecordingDevice(RecordingClock clock) : ILampDevice
-    {
-        public readonly List<(byte[] Bytes, double At)> Packets = [];
-        public Action<byte[]>? AfterSend;
-
-        public void SetFeature(byte[] report)
-        {
-            if (Packets.Count > 20_000) throw new InvalidOperationException("Packet limit exceeded");
-            var copy = (byte[])report.Clone();
-            Packets.Add((copy, clock.NowMs));
-            clock.Advance(copy[0] == 5 ? 40 : 4);
-            AfterSend?.Invoke(copy);
-        }
-
-        public string Snapshot() => "E021=02 E051=01 E6F2=00 RGB=FF0700";
-    }
-
-    private static bool IsCommit(byte[] p) => (p[0] == 4 && p[2] == 1) || (p[0] == 5 && p[1] == 1);
+    private static readonly DeviceProfile Device = KnownDevices.BiostarB850MT2EDJ;
 
     // Runs a session; `next` may return new settings after each committed frame (index = commits so far).
     private static string Capture(Settings initial, int commits, Func<int, Settings, Settings>? next = null)
     {
         using var stop = new CancellationTokenSource();
-        var clock = new RecordingClock(stop.Token);
-        var device = new RecordingDevice(clock);
+        var clock = new FakeClock(stop.Token, limitMs: 600_000);
+        var device = new FakeController(clock, packetLimit: 20_000);
         var settings = initial;
         int count = 0;
         device.AfterSend = p =>
         {
-            if (!IsCommit(p)) return;
+            if (!LampArrayPackets.IsCommit(p, Device.Format)) return;
             count++;
             if (next != null) settings = next(count, settings);
             if (count >= commits) stop.Cancel();
         };
-        new SessionEngine(_ => { }).Run(device, clock, () => settings, stop.Token, _ => { }, _ => { });
+        new SessionEngine(Device, _ => { }).Run(device, device, clock, () => settings, stop.Token, _ => { }, _ => { });
 
         using var sha = SHA256.Create();
         foreach (var (bytes, at) in device.Packets)
@@ -71,14 +44,14 @@ public class GoldenPacketTests
     private static IEnumerable<(string Name, Func<string> Run)> Scenarios()
     {
         foreach (var effect in Enum.GetValues<Effect>())
-        foreach (var layout in Enum.GetValues<Layout>())
+        foreach (var layout in Enum.GetValues<LayoutKind>())
             yield return ($"{effect}-{layout}", () => Capture(new Settings(effect, Layout: layout), 40));
 
         yield return ("RainbowCustomHue", () => Capture(new Settings(Effect.Rainbow, Speed: 2, Brightness: 55, Hex: "FF0000", SecondaryHex: "00FFFF", CustomColors: true, HueBlend: true, Reverse: true), 40));
         yield return ("ChaseCustom30", () => Capture(new Settings(Effect.Chase, Fps: 30, CustomColors: true, Hex: "FFCC00", SecondaryHex: "6633FF"), 40));
         yield return ("MeteorSingle", () => Capture(new Settings(Effect.Meteor, MeteorCount: 1, Speed: 5, CustomColors: true, Hex: "00DD55"), 40));
-        yield return ("ScannerLegacyCustomOrder", () => Capture(new Settings(Effect.Scanner, Layout: Layout.Legacy24, LegacyOrder: Profile.DefaultOrder(Layout.Legacy24).Reverse().ToArray()), 40));
-        yield return ("AuroraReversedOrder", () => Capture(new Settings(Effect.Aurora, Order: Profile.DefaultOrder().Reverse().ToArray(), Brightness: 30), 40));
+        yield return ("ScannerLegacyCustomOrder", () => Capture(new Settings(Effect.Scanner, Layout: LayoutKind.Legacy24, LegacyOrder: Device.GetLayout(LayoutKind.Legacy24).DefaultOrder().Reverse().ToArray()), 40));
+        yield return ("AuroraReversedOrder", () => Capture(new Settings(Effect.Aurora, Order: Device.GetLayout(LayoutKind.Ring20).DefaultOrder().Reverse().ToArray(), Brightness: 30), 40));
         yield return ("BreathingWhite", () => Capture(new Settings(Effect.Breathing, Hex: "FFFFFF", Speed: 1, Brightness: 100), 60));
         yield return ("StaticToAurora", () => Capture(new Settings(Effect.Static), 12, (n, s) => n == 2 ? s with { Effect = Effect.Aurora } : s));
         yield return ("StaticToAuroraSeparateClear", () => Capture(new Settings(Effect.Static, SeparateClear: true), 12, (n, s) => n == 2 ? s with { Effect = Effect.Aurora } : s));
@@ -88,7 +61,7 @@ public class GoldenPacketTests
             10 => s with { Effect = Effect.Static },
             12 => s with { Effect = Effect.Rainbow, Speed = 1 },
             20 => s with { Speed = 5, Reverse = true },
-            25 => s with { Layout = Layout.Legacy24 },
+            25 => s with { Layout = LayoutKind.Legacy24 },
             30 => s with { Effect = Effect.Meteor, Fps = 30 },
             _ => s
         }));
