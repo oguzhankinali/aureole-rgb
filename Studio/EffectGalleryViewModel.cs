@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Aureole.Core.Audio;
+using Aureole.Core.Screen;
 using Aureole.Core.Colors;
 using Aureole.Core.Configuration;
 using Aureole.Core.Devices;
@@ -70,7 +71,7 @@ public sealed class EffectGroup : INotifyPropertyChanged
 /// <summary>
 /// Animates a small preview of every effect using the user's current colors and speed.
 /// Previews are rendered in software only; nothing is sent to the device. Music effects use live
-/// levels while audio capture runs, otherwise a synthetic 120 BPM demo signal.
+/// levels while audio capture runs, otherwise a synthetic 120 BPM demo signal; the screen effect likewise shows a demo color wheel until the screen is read.
 /// </summary>
 public sealed class EffectGalleryViewModel
 {
@@ -79,17 +80,19 @@ public sealed class EffectGalleryViewModel
 
     private readonly Func<Settings> settings;
     private readonly Func<AudioLevels?> liveAudio;
+    private readonly Func<ScreenColors?> liveScreen;
     private readonly FrameRenderer renderer;
     private readonly DeviceProfile profile;
     private readonly Stopwatch clock = Stopwatch.StartNew();
     private readonly DispatcherTimer timer;
     private readonly IReadOnlyList<EffectCard> cards;
 
-    public EffectGalleryViewModel(DeviceProfile profile, Func<Settings> settings, Func<AudioLevels?> liveAudio, Action<Effect> select)
+    public EffectGalleryViewModel(DeviceProfile profile, Func<Settings> settings, Func<AudioLevels?> liveAudio, Func<ScreenColors?> liveScreen, Action<Effect> select)
     {
         this.profile = profile;
         this.settings = settings;
         this.liveAudio = liveAudio;
+        this.liveScreen = liveScreen;
         renderer = new FrameRenderer(profile with { ChannelBudget = ScreenChannelBudget });
 
         cards = EffectCatalog.All.Select(effect => new EffectCard(effect)).ToArray();
@@ -126,12 +129,13 @@ public sealed class EffectGalleryViewModel
         double seconds = clock.Elapsed.TotalSeconds;
         int slotCount = profile.GetLayout(current.Layout).Count;
         var audio = liveAudio() ?? AudioLevels.Demo(seconds);
+        var screen = liveScreen() ?? ScreenColors.Demo(seconds);
 
         foreach (var card in cards)
         {
             var preview = current with { Effect = card.Id };
             var frame = new Rgb[slotCount];
-            renderer.RenderSlots(frame, preview, seconds * AnimationClock.Rate(preview), audio);
+            renderer.RenderSlots(frame, preview, seconds * AnimationClock.Rate(preview), audio, screen);
             card.Frame = frame;
         }
     }

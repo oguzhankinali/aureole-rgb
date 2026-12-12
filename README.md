@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/oguzhankinali/aureole-rgb/actions/workflows/build.yml/badge.svg)](https://github.com/oguzhankinali/aureole-rgb/actions/workflows/build.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Aureole** is a Windows app that drives the onboard ARGB lighting of **BIOSTAR** motherboards from your PC: 32 effects, color palettes, music sync, and a tray icon, without the vendor's utility running in the background.
+**Aureole** is a Windows app that drives the onboard ARGB lighting of **BIOSTAR** motherboards from your PC: 33 effects, color palettes, music and screen sync, and a tray icon, without the vendor's utility running in the background.
 
 > **Unofficial project.** It is not made, endorsed or supported by BIOSTAR or ENE. BIOSTAR, Vivid LED DJ and ENE are trademarks of their owners. No vendor software, driver, firmware, logo or decompiled code is part of this repository.
 
@@ -20,9 +20,11 @@ The app scans for devices that describe themselves as HID LampArray (read-only) 
 
 ## Features
 
-- 32 effects in five groups (solid, wave, motion, sparkle, music) with live on-screen previews.
+- 33 effects in six groups (solid, wave, motion, sparkle, music, screen) with live on-screen previews.
 - 17 palettes plus a custom palette, or your own primary/secondary colors.
-- Music sync: Spectrum, Bass Pulse, Beat Flash, VU Meter, Beat Ripple and Treble Sparkle react to system audio. Only volume levels are analyzed; **audio is never recorded or sent anywhere**.
+- Music sync: Spectrum, Bass Pulse, Beat Flash, VU Meter, Beat Ripple and Treble Sparkle react to system audio. Only volume levels are analyzed; **audio is never recorded or sent anywhere**. A beat sensitivity slider adapts it to your music.
+- Screen Sync: the ring follows the colors around the edges of your main screen. Aureole looks at a tiny thumbnail about 20 times per second and keeps only 24 averaged colors; **no screenshot is stored or sent**. Protected video and some exclusive full-screen games appear black to Windows screen copying.
+- Community device profiles: add other LampArray controllers with a small JSON file, see [Adding a device profile](docs/device-profiles.md).
 - Tabbed interface in English and Turkish. Only the options an effect actually uses are shown.
 - Tray icon, optional start with Windows (per user), optional start minimized, optional resume after sleep. Settings save automatically.
 - Lighting is always handed back to the board's controller before the PC sleeps, signs out, or the app closes.
@@ -68,14 +70,14 @@ If you notice unusual heat or smell from your PC, power it off and unplug it. Th
 
 ## Privacy
 
-No network access, no telemetry, no account. Settings and logs are stored in `%LOCALAPPDATA%\Aureole`. Logs contain device state and frame timing, never audio.
+No network access, no telemetry, no account. Settings and logs are stored in `%LOCALAPPDATA%\Aureole`. Logs contain device state and frame timing, never audio or screen content. Music sync reads only loudness levels; Screen Sync reads only averaged edge colors, and both run only while their effect is selected.
 
 ## Project layout
 
 | Project | Purpose |
 |---|---|
 | `Core` | Effects, palettes, device profiles, session logic. No hardware or UI dependencies. |
-| `Infrastructure` | HID and WinUSB access, audio capture, Windows startup entry. |
+| `Infrastructure` | HID and WinUSB access, audio capture, screen color reader, Windows startup entry. |
 | `Studio` | WPF application (MVVM), tray icon, localization. |
 | `Recovery` | Console tool that returns lighting to the controller. |
 | `Tests` | xUnit tests, including byte-exact checks of the packets sent to the device. |

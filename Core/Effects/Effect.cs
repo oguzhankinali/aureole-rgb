@@ -34,5 +34,6 @@ public enum Effect
     BeatFlash = 29,
     VuMeter = 30,
     BeatRipple = 31,
-    TrebleSparkle = 32
+    TrebleSparkle = 32,
+    ScreenSync = 33
 }

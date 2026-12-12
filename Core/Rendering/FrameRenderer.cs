@@ -3,6 +3,7 @@ using Aureole.Core.Colors;
 using Aureole.Core.Configuration;
 using Aureole.Core.Devices;
 using Aureole.Core.Effects;
+using Aureole.Core.Screen;
 
 namespace Aureole.Core.Rendering;
 
@@ -10,13 +11,13 @@ namespace Aureole.Core.Rendering;
 public sealed class FrameRenderer(DeviceProfile profile)
 {
     /// <summary>Renders one color per slot of the selected layout.</summary>
-    public void RenderSlots(Span<Rgb> slots, Settings settings, double phase, AudioLevels audio = default)
+    public void RenderSlots(Span<Rgb> slots, Settings settings, double phase, AudioLevels audio = default, ScreenColors screen = default)
     {
         var layout = profile.GetLayout(settings.Layout);
         if (slots.Length != layout.Count) throw new ArgumentException("Slot buffer does not match the layout.");
 
         var effect = EffectCatalog.Get(settings.Effect);
-        var options = CreateOptions(settings, audio);
+        var options = CreateOptions(settings, audio, screen);
 
         for (int i = 0; i < slots.Length; i++)
         {
@@ -36,12 +37,13 @@ public sealed class FrameRenderer(DeviceProfile profile)
             lamps[order[i]] = slots[i];
     }
 
-    private static EffectOptions CreateOptions(Settings settings, AudioLevels audio) => new(
+    private static EffectOptions CreateOptions(Settings settings, AudioLevels audio, ScreenColors screen) => new(
         Primary: ColorF.FromRgb(HexColor.Parse(settings.Hex)),
         Secondary: ColorF.FromRgb(HexColor.Parse(settings.SecondaryHex)),
         UseCustomColors: settings.CustomColors,
         MeteorCount: settings.MeteorCount,
         HueBlend: settings.HueBlend,
         Palette: PaletteLibrary.Resolve(settings),
-        Audio: audio);
+        Audio: audio,
+        Screen: screen);
 }

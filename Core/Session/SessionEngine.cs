@@ -1,4 +1,5 @@
 using Aureole.Core.Audio;
+using Aureole.Core.Screen;
 using Aureole.Core.Configuration;
 using Aureole.Core.Devices;
 
@@ -14,7 +15,7 @@ public sealed class SessionEngine(DeviceProfile profile, Action<string> log)
     private const double RestoreSettleMs = 150;
 
     public void Run(ILampArrayDevice device, IDeviceStateGuard guard, IFrameClock clock, Func<Settings> settings,
-        CancellationToken stop, Action<string> status, Action<FramePreview> preview, Func<AudioLevels>? audio = null)
+        CancellationToken stop, Action<string> status, Action<FramePreview> preview, Func<AudioLevels>? audio = null, Func<ScreenColors>? screen = null)
     {
         string baseline = guard.ReadState();
         Log("Baseline " + baseline);
@@ -32,7 +33,7 @@ public sealed class SessionEngine(DeviceProfile profile, Action<string> log)
             device.SendFeatureReport(packet);
             clock.WaitUntil(clock.NowMs + TakeControlSettleMs, cancellable: false);
             status("Running — software lighting");
-            new FrameLoop(profile, device, clock, settings, stop, preview, audio).Run();
+            new FrameLoop(profile, device, clock, settings, stop, preview, audio, screen).Run();
         }
         catch (Exception e)
         {

@@ -1,5 +1,6 @@
 using Aureole.Core.Audio;
 using Aureole.Core.Colors;
+using Aureole.Core.Screen;
 
 namespace Aureole.Core.Effects;
 
@@ -9,6 +10,7 @@ public readonly record struct EffectSample(ColorF Color, double Intensity);
 /// <summary>Per-frame user choices that effects may read.</summary>
 /// <param name="Palette">Palette chosen by the user, or null to let each effect use its own colors.</param>
 /// <param name="Audio">Current music levels; silence unless a music effect is active.</param>
+/// <param name="Screen">Current screen colors; no data unless the screen effect is active.</param>
 public readonly record struct EffectOptions(
     ColorF Primary,
     ColorF Secondary,
@@ -16,7 +18,8 @@ public readonly record struct EffectOptions(
     int MeteorCount,
     bool HueBlend,
     ColorF[]? Palette = null,
-    AudioLevels Audio = default);
+    AudioLevels Audio = default,
+    ScreenColors Screen = default);
 
 public enum EffectCategory
 {
@@ -24,7 +27,8 @@ public enum EffectCategory
     Wave,
     Motion,
     Sparkle,
-    Music
+    Music,
+    Screen
 }
 
 /// <summary>Text shown in the effect gallery.</summary>
@@ -43,6 +47,9 @@ public interface IEffect
 
     /// <summary>True when the effect reads the number of meteor repeats.</summary>
     bool UsesMeteorCount { get; }
+
+    /// <summary>True when the speed setting changes how the effect looks.</summary>
+    bool UsesSpeed { get; }
 
     /// <summary>True when the effect can use a second color; false when only the primary color matters.</summary>
     bool UsesSecondaryColor { get; }
@@ -68,6 +75,7 @@ public abstract class EffectBase : IEffect
     public virtual bool SupportsReverse => true;
     public virtual bool UsesMeteorCount => false;
     public virtual bool UsesSecondaryColor => true;
+    public virtual bool UsesSpeed => !IsConstant;
     public virtual double BaseRate(int speed) => 0.45 + 0.19 * speed;
     public abstract EffectSample Sample(double position, double phase, in EffectOptions options);
 }
