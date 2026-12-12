@@ -44,6 +44,8 @@ internal static class EnglishTexts
         ["devices.title"] = "Detected lighting devices",
         ["devices.hint"] = "Read-only scan of devices that describe themselves as HID LampArray. Nothing is written to them.",
         ["devices.supported"] = "supported: {0}",
+        ["devices.community"] = "community profile: {0}, not verified",
+        ["profile.unverified"] = "Community device profile: not verified on hardware",
         ["devices.unsupported"] = "detected, not supported yet",
         ["devices.none"] = "No lighting devices found.",
         ["devices.rescan"] = "Scan again",

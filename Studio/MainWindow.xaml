@@ -195,6 +195,7 @@
 
         <StackPanel DockPanel.Dock="Top" Margin="28,22,28,0">
             <TextBlock FontSize="11" Foreground="#73C8E8" Text="{Binding DeviceTitle}"/>
+            <TextBlock FontSize="11" Foreground="#FFCC00" Text="{loc:T profile.unverified}" Visibility="{Binding IsUnverifiedProfile, Converter={StaticResource BoolToVis}}"/>
             <TextBlock FontSize="30" FontWeight="SemiBold" Text="Aureole" Margin="0,4,0,2"/>
             <TextBlock Foreground="{StaticResource MutedTextBrush}" Text="{Binding ProfileDescription}" Margin="0,0,0,14"/>
 
@@ -378,7 +379,8 @@
                             <TextBlock Text="{loc:T advanced.fps}"/>
                             <ComboBox ItemsSource="{Binding Rates}" SelectedItem="{Binding Fps, Mode=TwoWay}" HorizontalAlignment="Left" MinWidth="120"/>
 
-                            <CheckBox Margin="0,8,0,4" Content="{loc:T advanced.legacy}" IsChecked="{Binding LegacyLayout}"/>
+                            <CheckBox Margin="0,8,0,4" Content="{loc:T advanced.legacy}" IsChecked="{Binding LegacyLayout}"
+                                      Visibility="{Binding HasLegacyLayout, Converter={StaticResource BoolToVis}}"/>
                             <CheckBox Margin="0,4,0,8" Content="{loc:T advanced.separateClear}" IsChecked="{Binding SeparateClear}"/>
 
                             <TextBlock Margin="0,8,0,0" Text="{loc:T advanced.order}"/>

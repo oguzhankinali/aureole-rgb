@@ -21,7 +21,10 @@ public sealed record LampArrayFormat(
     byte RangeUpdateReportId = 5,
     byte ControlReportId = 6);
 
-/// <summary>Everything the app needs to know about one supported lighting controller.</summary>
+/// <summary>
+/// Everything the app needs to know about one supported lighting controller. <paramref name="Verified"/> is true only
+/// for built-in profiles that were tested on real hardware.
+/// </summary>
 public sealed record DeviceProfile(
     string DisplayName,
     ushort VendorId,
@@ -31,7 +34,8 @@ public sealed record DeviceProfile(
     LampArrayFormat Format,
     int[] TransmitIds,
     IReadOnlyList<SlotLayout> Layouts,
-    int ChannelBudget)
+    int ChannelBudget,
+    bool Verified = true)
 {
     public string UsbId => $"{VendorId:X4}:{ProductId:X4}";
 

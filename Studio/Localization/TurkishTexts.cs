@@ -44,6 +44,8 @@ internal static class TurkishTexts
         ["devices.title"] = "Algılanan ışık cihazları",
         ["devices.hint"] = "Kendini HID LampArray olarak tanıtan cihazların salt okunur taraması. Cihazlara hiçbir şey yazılmaz.",
         ["devices.supported"] = "destekleniyor: {0}",
+        ["devices.community"] = "topluluk profili: {0}, doğrulanmadı",
+        ["profile.unverified"] = "Topluluk cihaz profili: donanımda doğrulanmadı",
         ["devices.unsupported"] = "algılandı, henüz desteklenmiyor",
         ["devices.none"] = "Işık cihazı bulunamadı.",
         ["devices.rescan"] = "Yeniden tara",

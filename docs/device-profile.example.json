@@ -1,0 +1,27 @@
+{
+  // Save a file like this as %LOCALAPPDATA%\Aureole\devices\my-board.json and restart Aureole.
+  // Profiles loaded from files are shown as "community profile, not verified".
+  "displayName": "Example Board (fictional values)",
+  "vendorId": "1234",
+  "productId": "ABCD",
+  "hidInterface": "mi_00",
+  "family": "GenericLampArray",
+
+  "lampCount": 64,
+  "minUpdateIntervalUs": 20000,
+  "featureReportLength": 51,
+  "multiUpdateBatch": 8,
+  "channelBudget": 288,
+
+  // Lamp IDs in the order they are sent, in groups of multiUpdateBatch.
+  "transmitIds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+
+  "layouts": [
+    {
+      "kind": "Ring20",
+      "description": "16-slot ring",
+      "spacing": "even",
+      "ids": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    }
+  ]
+}

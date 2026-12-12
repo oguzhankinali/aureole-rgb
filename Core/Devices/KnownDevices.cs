@@ -27,7 +27,4 @@ public static class KnownDevices
         ChannelBudget: 288);
 
     public static IReadOnlyList<DeviceProfile> All { get; } = [BiostarB850MT2EDJ];
-
-    public static DeviceProfile? Find(int vendorId, int productId) =>
-        All.FirstOrDefault(profile => profile.VendorId == vendorId && profile.ProductId == productId);
 }

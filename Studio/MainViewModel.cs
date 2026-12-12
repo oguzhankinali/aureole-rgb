@@ -33,7 +33,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         "0000FF", "6633FF", "AA66FF", "CCA8FF", "FF0080", "FFFFFF", "A0A0A0"
     ];
 
-    private readonly DeviceProfile profile = KnownDevices.BiostarB850MT2EDJ;
+    private readonly DeviceCatalog catalog;
+    private readonly DeviceProfile profile;
     private readonly SettingsStore store;
     private readonly AppLog appLog;
     private readonly SystemAudioMonitor audio;
@@ -57,8 +58,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public MainViewModel()
     {
         string directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Aureole");
-        store = new SettingsStore(profile, directory);
         appLog = new AppLog(directory);
+        catalog = UserDeviceProfiles.Load(Path.Combine(directory, "devices"), appLog.Info);
+        profile = ChooseProfile();
+        store = new SettingsStore(profile, directory);
 
         var (loaded, messageKey, detail) = store.Load();
         settings = loaded;
@@ -96,6 +99,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>Raised on the UI thread when the session starts or stops, so the tray can follow.</summary>
     public event Action? SessionStateChanged;
 
+    public bool IsUnverifiedProfile => !profile.Verified;
+    public bool HasLegacyLayout => profile.HasLayout(LayoutKind.Legacy24);
     public string DeviceTitle => $"{profile.DisplayName}  /  {profile.UsbId}";
     public EffectGalleryViewModel Gallery { get; }
     public PalettePickerViewModel PalettePicker { get; }
@@ -575,12 +580,28 @@ public sealed class MainViewModel : INotifyPropertyChanged
             : $"{preview.Fps:F1} FPS · p95 {preview.P95Gap:F2} ms";
     }
 
+    /// <summary>The profile of the first detected device that has one (verified profiles first); the BIOSTAR board when nothing matches.</summary>
+    private DeviceProfile ChooseProfile()
+    {
+        try
+        {
+            var match = LampArrayScanner.Scan().Select(catalog.Find).OfType<DeviceProfile>().OrderByDescending(p => p.Verified).FirstOrDefault();
+            if (match != null) return match;
+        }
+        catch (Exception error)
+        {
+            appLog.Info($"Device scan failed, using the default profile: {error.Message}");
+        }
+
+        return KnownDevices.BiostarB850MT2EDJ;
+    }
+
     /// <summary>Lists lighting devices on a worker thread; scanning only reads report descriptors.</summary>
     private async void RefreshDevices()
     {
         var found = await Task.Run(LampArrayScanner.Scan);
         Devices.Clear();
-        foreach (var device in found) Devices.Add(new DeviceRow(device));
+        foreach (var device in found) Devices.Add(new DeviceRow(device, catalog));
         Notify(nameof(NoDevices));
     }
 

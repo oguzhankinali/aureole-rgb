@@ -16,7 +16,7 @@
 | Other BIOSTAR boards with the same controller | same USB ID | **Untested.** They may be detected, but the lamp layout and limits are only verified for the board above |
 | Any other device | – | Not supported |
 
-The app scans for devices that describe themselves as HID LampArray (read-only) and shows what it found on the **Application** tab. A device is only driven if it has a built-in profile. Adding a profile for another board needs that board for testing; see [Contributing](#contributing).
+The app scans for devices that describe themselves as HID LampArray (read-only) and shows what it found on the **Application** tab. A device is only driven if it has a profile: the built-in one, or a community profile you add as a small JSON file (see [Adding a device profile](docs/device-profiles.md)). Community profiles are clearly marked as not verified, and writing one needs that board for testing; see [Contributing](#contributing).
 
 ## Features
 
