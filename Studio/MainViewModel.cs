@@ -24,6 +24,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private const int ResumeAttempts = 3;
     private static readonly TimeSpan AutoSaveDelay = TimeSpan.FromMilliseconds(600);
     private static readonly TimeSpan ResumeDelay = TimeSpan.FromSeconds(4);
+    private static readonly TimeSpan ResumeStartCheck = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan FpsLogInterval = TimeSpan.FromSeconds(2);
 
     private static readonly string[] SwatchColors =
@@ -408,8 +409,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
             if (!Consent || Busy) return;
 
             StartSession();
-            await running!;
-            if (!lastSessionFailed) return;
+
+            // A session that fails to start ends within moments; one that is still running has started.
+            var session = running!;
+            bool ended = await Task.WhenAny(session, Task.Delay(ResumeStartCheck)) == session;
+            if (!ended || !lastSessionFailed)
+            {
+                appLog.Info($"Resume: lighting restarted on attempt {attempt}.");
+                return;
+            }
+
+            appLog.Info($"Resume: attempt {attempt} failed.");
         }
     }
 

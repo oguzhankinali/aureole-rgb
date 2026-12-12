@@ -9,11 +9,15 @@
     <Nullable>enable</Nullable>
     <AssemblyName>Aureole</AssemblyName>
     <RootNamespace>Aureole.Studio</RootNamespace>
+    <ApplicationIcon>Assets\aureole.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <!-- Windows Forms is referenced only for NotifyIcon; its namespaces clash with WPF's. -->
     <Using Remove="System.Windows.Forms"/>
     <Using Remove="System.Drawing"/>
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\aureole.ico"/>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Core/Core.csproj"/>

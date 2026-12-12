@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = viewModel;
+        SourceInitialized += (_, _) => DarkTitleBar.Apply(this);
         Closing += OnClosing;
         StateChanged += (_, _) => UpdateGalleryActivity();
         IsVisibleChanged += (_, _) => UpdateGalleryActivity();

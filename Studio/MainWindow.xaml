@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:Aureole.Studio.Controls"
         xmlns:loc="clr-namespace:Aureole.Studio.Localization"
-        Title="Aureole"
+        Title="Aureole" Icon="Assets/aureole.ico"
         Width="1000" Height="920" MinWidth="650" MinHeight="500"
         Background="#141820" Foreground="#E9EDF5" FontFamily="Segoe UI"
         WindowStartupLocation="CenterScreen">

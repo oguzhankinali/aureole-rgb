@@ -1,5 +1,4 @@
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace Aureole.Studio;
@@ -9,7 +8,7 @@ internal sealed class TrayIcon : IDisposable
 {
     private readonly NotifyIcon icon;
     private readonly ToolStripItem[] items;
-    private readonly Icon image = CreateImage();
+    private readonly Icon image = LoadImage();
 
     public TrayIcon(Action open, Action startLighting, Action stopLighting, Action exit)
     {
@@ -49,41 +48,12 @@ internal sealed class TrayIcon : IDisposable
         image.Dispose();
     }
 
-    /// <summary>Draws a small ring of colored dots so no binary icon file has to be shipped.</summary>
-    private static Icon CreateImage()
+    /// <summary>The same icon the window and the exe use, picked at the size the notification area needs.</summary>
+    private static Icon LoadImage()
     {
-        const int size = 32;
-        const int dots = 8;
-        using var bitmap = new Bitmap(size, size);
-        using (var g = Graphics.FromImage(bitmap))
-        {
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            for (int i = 0; i < dots; i++)
-            {
-                double angle = 2 * Math.PI * i / dots;
-                float x = size / 2f + (float)Math.Cos(angle) * 11 - 3.5f;
-                float y = size / 2f + (float)Math.Sin(angle) * 11 - 3.5f;
-                using var brush = new SolidBrush(ColorFromHsv(360.0 * i / dots));
-                g.FillEllipse(brush, x, y, 7, 7);
-            }
-        }
-
-        using var temporary = Icon.FromHandle(bitmap.GetHicon());
-        return (Icon)temporary.Clone();
-    }
-
-    private static Color ColorFromHsv(double hue)
-    {
-        double x = 1 - Math.Abs(hue / 60 % 2 - 1);
-        var (r, g, b) = (int)(hue / 60) switch
-        {
-            0 => (1.0, x, 0.0),
-            1 => (x, 1.0, 0.0),
-            2 => (0.0, 1.0, x),
-            3 => (0.0, x, 1.0),
-            4 => (x, 0.0, 1.0),
-            _ => (1.0, 0.0, x)
-        };
-        return Color.FromArgb((int)(r * 255), (int)(g * 255), (int)(b * 255));
+        var resource = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Assets/aureole.ico"))
+            ?? throw new InvalidOperationException("Tray icon resource is missing.");
+        using var stream = resource.Stream;
+        return new Icon(stream, SystemInformation.SmallIconSize);
     }
 }
