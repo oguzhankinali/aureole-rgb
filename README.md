@@ -1,35 +1,100 @@
-# BIOSTAR RGB Studio v1.3 — consolidated release candidate
+# RGB Studio — unofficial lighting controller for BIOSTAR boards
 
-Windows 11 / .NET 10 SDK. Tested hardware lineage: B850MT2-E DJ / 04FB:A072, ENE controller, 220 logical lamps. **This release is source code, not a prebuilt executable.** Its predecessor v1.2 built successfully and passed 18 tests on the owner's PC. This new release has not been compiled or exercised on hardware in the generation environment.
+A Windows app that drives the onboard ARGB lighting of **BIOSTAR** motherboards from your PC: 32 effects, color palettes, music sync, and a tray icon, without the vendor's utility running in the background.
 
-## Run
+> **Unofficial project.** It is not made, endorsed or supported by BIOSTAR or ENE. BIOSTAR, Vivid LED DJ and ENE are trademarks of their owners. No vendor software, driver, firmware, logo or decompiled code is part of this repository.
+
+![Effects tab](docs/screenshots/effects.png)
+
+## Compatibility — please read
+
+| Board | Controller | Status |
+|---|---|---|
+| BIOSTAR B850MT2-E DJ | ENE "BIOSTAR MSFT 6K7732", USB `04FB:A072` | **Tested** on real hardware (one PC, one ARGB fan ring) |
+| Other BIOSTAR boards with the same controller | same USB ID | **Untested.** They may be detected, but the lamp layout and limits are only verified for the board above |
+| Any other device | – | Not supported |
+
+The app scans for devices that describe themselves as HID LampArray (read-only) and shows what it found on the **Application** tab. A device is only driven if it has a built-in profile. Adding a profile for another board needs that board for testing; see [Contributing](#contributing).
+
+## Features
+
+- 32 effects in five groups (solid, wave, motion, sparkle, music) with live on-screen previews.
+- 17 palettes plus a custom palette, or your own primary/secondary colors.
+- Music sync: Spectrum, Bass Pulse, Beat Flash, VU Meter, Beat Ripple and Treble Sparkle react to system audio. Only volume levels are analyzed; **audio is never recorded or sent anywhere**.
+- Tabbed interface in English and Turkish. Only the options an effect actually uses are shown.
+- Tray icon, optional start with Windows (per user), optional start minimized, optional resume after sleep. Settings save automatically.
+- Lighting is always handed back to the board's controller before the PC sleeps, signs out, or the app closes.
+
+| Colors | Application |
+|---|---|
+| ![Colors tab](docs/screenshots/colors.png) | ![Application tab](docs/screenshots/application.png) |
+
+## Requirements
+
+- Windows 11 (x64)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) to build from source (there is no prebuilt release yet)
+- The board's lighting in its normal breathing mode, and no other RGB software running (including the vendor's Vivid LED DJ and Windows Dynamic Lighting)
+
+## Build and run
 
 ```powershell
 dotnet test Tests/Tests.csproj
-```
-
-```powershell
 dotnet run --project Studio/Studio.csproj
 ```
 
-Close other RGB utilities, turn off Windows Dynamic Lighting, and ensure red BIOS breathing is active. Authorize changes and click Start. Use Stop or close normally to request autonomous lighting. The application never starts hardware control automatically. If restoration is not confirmed, close all RGB utilities and use `dotnet run --project Recovery/Recovery.csproj` (type RESTORE), or restore breathing in BIOS. Forced termination, driver or USB failures may prevent restoration.
+Tick the authorization box and press **Start lighting**. Studio never takes control of the lights on its own unless you enable "Start lighting when Studio opens".
 
-## Design decisions
+## Safety
 
-- Ring20 profile inferred from the existing isolated-lamp video: 22,0,1,67,78,87,96,105,114,122,130,138,146,154,162,170,178,186,194,202. Uniform slot coordinates, not camera-derived angles. The four other candidate IDs (2,66,74,106) remain in the exact verified 24-ID wire order, but are black under Ring20. Legacy24 geometry is selectable and retains old ID order; the original v1.2 project is the exact visual fallback. The optical profile is a strong candidate, not a universal topology proof.
-- Static uses Report 5 over 0..219, on change and at most a one-second keep-alive cadence when unchanged. Breathing and spatial effects use three Report 4 packets with eight IDs each. Earlier 220-ID range updates took ~39–40 ms, with visibly stepped breathing, whereas 24-ID updates reached 50 submitted FPS. No assumption that optical FPS equals submitted FPS.
-- Fixed per-color normalization before slider/envelope; all channels support 0–255 with a numerical per-lamp R+G+B cap of 288. Pure channels can reach 255; white tops out at 96/96/96. This is NOT a current measurement, rating or safety guarantee. Only full red was physically verified in the prior brightness lab; full green/blue/mixed colors have not received independent electrical verification. Default 80% for new settings; v1.2 brightness is preserved when imported. Some mixed colors will look dimmer at the same slider setting than v1.2 because the dead zone is gone.
-- Integrated animation phase; reverse changes velocity instead of negating accumulated phase. New effects start at a defined phase. Breathing uses cosine^2.2 on its envelope, no gamma on HEX values and no temporal dithering. Meteor uses continuous head/tail with 1 or 2 repeats; Scanner uses wrapped distance. Aurora/Chase palette/formulas retained. Optional hue interpolation for two custom colors.
-- High-resolution Windows waitable timer with checked return codes, finite wait, native handle ownership, fallback, cancellation and short spin. Commit start-to-start interval at least 20 ms (or 33.33 ms for 30 FPS), no catch-up burst. Staging leads the commit; actual timings logged, not guaranteed. Timer fallback can use more CPU.
-- Initial sparse frame uses proven committed black clear. Static→animated uses one staged Report 5 clear plus three Report 4 packets (mixed staging not yet verified physically). If a transition misbehaves, enable Advanced → Compatibility: separate black clear; this uses the previously verified clear, at the cost of a possible brief black transition.
-- Dedicated hardware worker, single-process/named-mutex exclusion, descriptor and register preflight, budget checks in packet builder, no blind vendor writes. Original failure and restoration failure preserved separately. Normal cancellation finishes a staged frame then attempts restoration. Five-second UI close deadline does NOT cancel a blocked native HID call; a warning indicates restoration is unconfirmed. Recovery uses same mutex. No MI_01 commands, firmware changes, kernel driver installation or Windows security changes.
-- Settings copied from V12 when available; old custom order retained as LegacyOrder, new Ring20 order independent. v1.2 settings file untouched. Settings save via temporary file and same-directory replacement. Invalid HEX rolls back; dropdown highlight uses explicit light background and dark text. Dynamic 20/24-slot preview reuses brushes. Preview reflects last submitted logical RGB sample twice per second; it is not a high-refresh physical simulation.
-- Tests: renderer, profiles/migration, color bounds/monotonicity, phase continuity, packet layout, fake transport pacing and mode transitions, cancellation and restoration failures. CI builds WPF and Recovery, and runs Core tests. No actual .NET build or xUnit run was possible in the generation environment.
+What the app does to your hardware:
 
-## Minimal acceptance (normal GUI, no videos needed)
+- Writes only standard HID LampArray reports (color updates and the "autonomous mode" switch).
+- Reads two controller register blocks over WinUSB to check the starting state. It **never writes** registers, vendor HID commands or firmware.
+- Limits each lamp to R+G+B ≤ 288 (white tops out at 96/96/96). This is a conservative software limit, **not** a measured current limit or a safety guarantee. A software tool cannot read or change the voltage or current of your lighting header.
+- Refuses to start if the controller is not in the expected state, or if another instance or Recovery tool is active.
+- On stop, close, sleep or sign-out it hands control back and verifies the controller state.
 
-1. Run tests and launch. Start Aurora at default settings; observe submitted FPS and whether lights are missing. Use Legacy24 only if needed.
-2. Switch to Breathing, select red and then a mixed color, adjust speed/brightness. Check the fade is continuous and maximum brightness responds. Move through Rainbow, Meteor, Scanner and Chase; change direction/speed and look for flashes. Set 30/50 FPS if desired.
-3. Switch Static→Aurora and back once. Stop, verify BIOS breathing, restart and close normally. Do not touch powered internal components or cables.
+If something goes wrong (crash, forced kill, USB failure), close all RGB tools and run the recovery tool, then check your lights:
 
-If a problem occurs, note the effect and settings. Logs are in `%LOCALAPPDATA%\BiostarRgbStudioV13`. No video or additional firmware experiments are required for this release.
+```powershell
+dotnet run --project Recovery/Recovery.csproj
+```
+
+Type `RESTORE` when asked. Restoring the breathing mode in the BIOS also works.
+
+If you notice unusual heat or smell from your PC, power it off and unplug it. That is not something a lighting app can diagnose.
+
+## Privacy
+
+No network access, no telemetry, no account. Settings and logs are stored in `%LOCALAPPDATA%\BiostarRgbStudioV13`. Logs contain device state and frame timing, never audio.
+
+## Project layout
+
+| Project | Purpose |
+|---|---|
+| `Core` | Effects, palettes, device profiles, session logic. No hardware or UI dependencies. |
+| `Infrastructure` | HID and WinUSB access, audio capture, Windows startup entry. |
+| `Studio` | WPF application (MVVM), tray icon, localization. |
+| `Recovery` | Console tool that returns lighting to the controller. |
+| `Tests` | xUnit tests, including byte-exact checks of the packets sent to the device. |
+
+Effects are pure functions of position, phase and options, so they are previewed and tested without hardware.
+
+## Contributing
+
+Issues and pull requests are welcome. The most useful contribution is a **device profile** (USB IDs, lamp count and order, update interval) for another BIOSTAR board, together with a test report from that board. Please do not attach vendor files or decompiled code.
+
+## AI tools
+
+AI tools (such as Claude and Gemini) were used during this project, for example for drafting code, writing tests and documentation. Design decisions and hardware testing were done by the maintainer. Hardware behavior was verified only on the board listed in the compatibility table.
+
+## Third-party components
+
+| Component | License |
+|---|---|
+| [HidSharp](https://www.nuget.org/packages/HidSharp) | Apache-2.0 |
+| [NAudio](https://www.nuget.org/packages/NAudio.Wasapi) | MIT |
+
+## License
+
+See [LICENSE](LICENSE).
