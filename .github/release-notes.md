@@ -1,4 +1,4 @@
-First public release. Verified on the BIOSTAR B850MT2-E DJ only; other boards are untested (see the README compatibility table).
+Verified on the BIOSTAR B850MT2-E DJ only; other boards are untested (see the README compatibility table).
 
 **Which download?**
 - `framework-dependent` (about 1.4 MB): requires the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
