@@ -11,7 +11,10 @@ public sealed class RingPreview : FrameworkElement
         nameof(Frame), typeof(IReadOnlyList<Rgb>), typeof(RingPreview),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    private const int MaxCachedBrushes = 2048;
+
     private static readonly Brush TrackBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x10, 0x13, 0x19)));
+    private static readonly Dictionary<int, Brush> BrushCache = [];
 
     public IReadOnlyList<Rgb>? Frame
     {
@@ -36,9 +39,18 @@ public sealed class RingPreview : FrameworkElement
         {
             double angle = 2 * Math.PI * (i + 0.5) / frame.Count - Math.PI / 2;
             var dot = new Point(center.X + ringRadius * Math.Cos(angle), center.Y + ringRadius * Math.Sin(angle));
-            var c = frame[i];
-            context.DrawEllipse(Freeze(new SolidColorBrush(Color.FromRgb(c.R, c.G, c.B))), null, dot, dotRadius, dotRadius);
+            context.DrawEllipse(BrushFor(frame[i]), null, dot, dotRadius, dotRadius);
         }
+    }
+
+    /// <summary>Reuses frozen brushes: animations repeat the same colors, so most dots need no new object.</summary>
+    private static Brush BrushFor(Rgb color)
+    {
+        int key = color.R << 16 | color.G << 8 | color.B;
+        if (BrushCache.TryGetValue(key, out var brush)) return brush;
+
+        if (BrushCache.Count >= MaxCachedBrushes) BrushCache.Clear();
+        return BrushCache[key] = Freeze(new SolidColorBrush(Color.FromRgb(color.R, color.G, color.B)));
     }
 
     private static Brush Freeze(Brush brush)

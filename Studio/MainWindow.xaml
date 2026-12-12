@@ -309,7 +309,7 @@
                 <StackPanel>
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="Tray and startup"/>
                     <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="11" Margin="0,2,0,8"
-                               Text="Lighting is always handed back to the controller before the PC sleeps or signs out. Click Save settings to keep these options."/>
+                               Text="Lighting is always handed back to the controller before the PC sleeps or signs out. Changes are saved automatically."/>
                     <CheckBox Margin="0,4" Content="Closing the window keeps Studio running in the tray" IsChecked="{Binding CloseToTray}"/>
                     <CheckBox Margin="0,4" Content="Start Studio with Windows (per-user, no administrator rights)" IsChecked="{Binding StartWithWindows}"/>
                     <CheckBox Margin="0,4" Content="Start minimized to the tray" IsChecked="{Binding StartMinimized}"/>
@@ -324,7 +324,6 @@
             <WrapPanel>
                 <Button Content="Start lighting" Background="#216B73" Command="{Binding Start}"/>
                 <Button Content="Stop / restore lighting" Command="{Binding Stop}"/>
-                <Button Content="Save settings" Command="{Binding Save}"/>
             </WrapPanel>
             <TextBlock Margin="0,14,0,4" Foreground="{StaticResource AccentTextBrush}" Text="{Binding Status}"/>
             <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="11"

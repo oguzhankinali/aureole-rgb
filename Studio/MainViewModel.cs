@@ -21,6 +21,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 {
     private const double SessionShutdownTimeoutMs = 5000;
     private const int ResumeAttempts = 3;
+    private static readonly TimeSpan AutoSaveDelay = TimeSpan.FromMilliseconds(600);
     private static readonly TimeSpan ResumeDelay = TimeSpan.FromSeconds(4);
     private static readonly TimeSpan FpsLogInterval = TimeSpan.FromSeconds(2);
 
@@ -36,6 +37,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly SystemAudioMonitor audio;
     private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
 
+    private readonly DispatcherTimer autoSave;
     private readonly StartupRegistration startup = new("BiostarRgbStudio");
 
     private Settings settings;
@@ -65,7 +67,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Swatches = SwatchColors.Select(CreateSwatch).ToArray();
         Start = new RelayCommand(StartSession, () => !Busy && Consent);
         Stop = new RelayCommand(() => stop?.Cancel(), () => Busy);
-        Save = new RelayCommand(SaveSettings);
         ApplyOrder = new RelayCommand(ApplyLedOrder);
         ResetOrder = new RelayCommand(ResetLedOrder);
         PickPrimaryColor = new RelayCommand(hex => Hex = (string)hex!);
@@ -80,6 +81,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             next => { Update(next, null); Notify(nameof(CustomColors)); },
             message => Status = message);
 
+        autoSave = new DispatcherTimer(AutoSaveDelay, DispatcherPriority.Background, (_, _) => SaveSettings(), dispatcher) { IsEnabled = false };
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
     }
 
@@ -104,7 +106,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public ICommand Start { get; }
     public ICommand Stop { get; }
-    public ICommand Save { get; }
     public ICommand ApplyOrder { get; }
     public ICommand ResetOrder { get; }
     public ICommand PickPrimaryColor { get; }
@@ -300,6 +301,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public async Task<bool> Shutdown()
     {
         SystemEvents.PowerModeChanged -= OnPowerModeChanged;
+        if (autoSave.IsEnabled) SaveSettings();
         resumeAfterWake = false;
         stop?.Cancel();
         audio.Dispose();
@@ -385,6 +387,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (next == settings) return;
         SettingsValidator.Validate(next, profile);
         Volatile.Write(ref settings, next); // Read by the session thread every frame.
+        ScheduleSave();
         if (property != null) Notify(property);
     }
 
@@ -433,16 +436,23 @@ public sealed class MainViewModel : INotifyPropertyChanged
         ApplyLedOrder();
     }
 
+    /// <summary>Saves shortly after the last change, so dragging a slider writes the file only once.</summary>
+    private void ScheduleSave()
+    {
+        autoSave.Stop();
+        autoSave.Start();
+    }
+
     private void SaveSettings()
     {
+        autoSave.Stop();
         try
         {
             store.Save(settings);
-            Status = "Settings saved.";
         }
         catch (Exception e)
         {
-            Status = e.Message;
+            Status = "Settings not saved: " + e.Message;
         }
     }
 
