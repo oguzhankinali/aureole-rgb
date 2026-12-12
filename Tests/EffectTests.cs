@@ -89,4 +89,19 @@ public class EffectTests
         for (int i = 0; i < 50; i++)
             Assert.Equal(Noise.Periodic(0, 8, i * 0.31), Noise.Periodic(8, 8, i * 0.31), 12);
     }
+
+    [Fact]
+    public void OnlyMeteorUsesTheMeteorCount()
+    {
+        var users = EffectCatalog.All.Where(effect => effect.UsesMeteorCount).Select(effect => effect.Id);
+        Assert.Equal([Effect.Meteor], users);
+    }
+
+    [Fact]
+    public void SingleColorEffectsIgnoreTheSecondaryColor()
+    {
+        Assert.False(EffectCatalog.Get(Effect.Static).UsesSecondaryColor);
+        Assert.False(EffectCatalog.Get(Effect.Breathing).UsesSecondaryColor);
+        Assert.True(EffectCatalog.Get(Effect.Aurora).UsesSecondaryColor);
+    }
 }

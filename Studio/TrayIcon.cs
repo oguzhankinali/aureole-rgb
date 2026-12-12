@@ -8,20 +8,32 @@ namespace Biostar.Studio;
 internal sealed class TrayIcon : IDisposable
 {
     private readonly NotifyIcon icon;
+    private readonly ToolStripItem[] items;
     private readonly Icon image = CreateImage();
 
     public TrayIcon(Action open, Action startLighting, Action stopLighting, Action exit)
     {
         var menu = new ContextMenuStrip();
-        menu.Items.Add("Open", null, (_, _) => open());
-        menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Start lighting", null, (_, _) => startLighting());
-        menu.Items.Add("Stop / restore lighting", null, (_, _) => stopLighting());
-        menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Exit", null, (_, _) => exit());
+        items =
+        [
+            menu.Items.Add(string.Empty, null, (_, _) => open()),
+            menu.Items.Add(string.Empty, null, (_, _) => startLighting()),
+            menu.Items.Add(string.Empty, null, (_, _) => stopLighting()),
+            menu.Items.Add(string.Empty, null, (_, _) => exit())
+        ];
+        menu.Items.Insert(1, new ToolStripSeparator());
+        menu.Items.Insert(4, new ToolStripSeparator());
 
         icon = new NotifyIcon { Icon = image, Text = "BIOSTAR RGB Studio", ContextMenuStrip = menu, Visible = true };
         icon.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) open(); };
+    }
+
+    public void SetMenuTexts(string open, string start, string stop, string exit)
+    {
+        items[0].Text = open;
+        items[1].Text = start;
+        items[2].Text = stop;
+        items[3].Text = exit;
     }
 
     /// <summary>Tooltip text; the notification area limits it to 63 characters.</summary>

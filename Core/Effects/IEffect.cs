@@ -41,6 +41,12 @@ public interface IEffect
 
     bool SupportsReverse { get; }
 
+    /// <summary>True when the effect reads the number of meteor repeats.</summary>
+    bool UsesMeteorCount { get; }
+
+    /// <summary>True when the effect can use a second color; false when only the primary color matters.</summary>
+    bool UsesSecondaryColor { get; }
+
     /// <summary>Phase advance per second for the given speed level (1..5).</summary>
     double BaseRate(int speed);
 
@@ -60,6 +66,8 @@ public abstract class EffectBase : IEffect
     public abstract EffectInfo Info { get; }
     public virtual bool IsConstant => false;
     public virtual bool SupportsReverse => true;
+    public virtual bool UsesMeteorCount => false;
+    public virtual bool UsesSecondaryColor => true;
     public virtual double BaseRate(int speed) => 0.45 + 0.19 * speed;
     public abstract EffectSample Sample(double position, double phase, in EffectOptions options);
 }

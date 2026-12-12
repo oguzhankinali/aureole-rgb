@@ -2,8 +2,9 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:Biostar.Studio.Controls"
+        xmlns:loc="clr-namespace:Biostar.Studio.Localization"
         Title="BIOSTAR RGB Studio"
-        Width="1000" Height="900" MinWidth="650" MinHeight="500"
+        Width="1000" Height="920" MinWidth="650" MinHeight="500"
         Background="#141820" Foreground="#E9EDF5" FontFamily="Segoe UI"
         WindowStartupLocation="CenterScreen">
     <Window.Resources>
@@ -23,6 +24,23 @@
             <Setter Property="Background" Value="#39475C"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Face" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Face" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
         <Style x:Key="SwatchButton" TargetType="Button">
             <Setter Property="Width" Value="25"/>
@@ -129,22 +147,65 @@
         <ItemsPanelTemplate x:Key="WrapItems">
             <WrapPanel/>
         </ItemsPanelTemplate>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <loc:InvertedBooleanToVisibilityConverter x:Key="InvertedBoolToVis"/>
+        <Style TargetType="TabControl">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="#A6B3C6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Tab" Padding="18,9" Margin="0,0,4,0" Background="#1A212C" CornerRadius="8,8,0,0" Cursor="Hand">
+                            <ContentPresenter ContentSource="Header" TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Tab" Property="Background" Value="#26303F"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Tab" Property="Background" Value="#202733"/>
+                                <Setter Property="Foreground" Value="#E9EDF5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="28">
-            <TextBlock FontSize="11" Foreground="#73C8E8" Text="{Binding DeviceTitle}"/>
-            <TextBlock FontSize="34" FontWeight="SemiBold" Text="RGB Studio" Margin="0,5,0,2"/>
-            <TextBlock Foreground="{StaticResource MutedTextBrush}" Text="{Binding ProfileDescription}" Margin="0,0,0,20"/>
+    <DockPanel>
+        <!-- Always visible: authorization, start/stop and status -->
+        <Border DockPanel.Dock="Bottom" Background="#10141B" Padding="28,14">
+            <StackPanel>
+                <CheckBox IsChecked="{Binding Consent}" Margin="0,0,0,10">
+                    <TextBlock Text="{loc:T consent}"/>
+                </CheckBox>
+                <WrapPanel>
+                    <Button Content="{loc:T start}" Background="#216B73" Command="{Binding Start}"/>
+                    <Button Content="{loc:T stop}" Command="{Binding Stop}"/>
+                </WrapPanel>
+                <TextBlock Margin="0,10,0,2" Foreground="{StaticResource AccentTextBrush}" Text="{Binding Status}"/>
+                <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="11" Text="{loc:T footer}"/>
+            </StackPanel>
+        </Border>
 
-            <!-- Live preview -->
-            <Border Style="{StaticResource Panel}" Margin="0,0,0,16">
+        <StackPanel DockPanel.Dock="Top" Margin="28,22,28,0">
+            <TextBlock FontSize="11" Foreground="#73C8E8" Text="{Binding DeviceTitle}"/>
+            <TextBlock FontSize="30" FontWeight="SemiBold" Text="RGB Studio" Margin="0,4,0,2"/>
+            <TextBlock Foreground="{StaticResource MutedTextBrush}" Text="{Binding ProfileDescription}" Margin="0,0,0,14"/>
+
+            <!-- Live preview of the frames sent to the controller -->
+            <Border Style="{StaticResource Panel}" Margin="0,0,0,14" Padding="16,12">
                 <StackPanel>
                     <DockPanel>
-                        <TextBlock FontWeight="SemiBold" Text="LIVE FRAME PREVIEW"/>
+                        <TextBlock FontWeight="SemiBold" Text="{loc:T preview.title}"/>
                         <TextBlock DockPanel.Dock="Right" TextAlignment="Right" Foreground="{StaticResource AccentTextBrush}" Text="{Binding FrameRate}"/>
                     </DockPanel>
-                    <ItemsControl ItemsSource="{Binding Lamps}" Margin="0,15,0,5">
+                    <ItemsControl ItemsSource="{Binding Lamps}" Margin="0,10,0,4">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <UniformGrid Rows="1"/>
@@ -152,182 +213,210 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="{Binding}" Height="40" CornerRadius="3" Margin="1"/>
+                                <Border Background="{Binding}" Height="30" CornerRadius="3" Margin="1"/>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="11"
-                               Text="Logical preview, not a physical fan map. Colors represent transmitted RGB values, not measured light."/>
+                    <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="11" Text="{loc:T preview.note}"/>
                 </StackPanel>
             </Border>
+        </StackPanel>
 
-            <!-- Effect gallery: software-only previews using the current colors and speed -->
-            <Border Style="{StaticResource Panel}" Margin="0,0,0,16">
-                <StackPanel>
-                    <TextBlock FontWeight="SemiBold" Text="EFFECTS"/>
-                    <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="11" Margin="0,2,0,6"
-                               Text="Previews use your colors and speed and run on screen only. Click an effect to select it."/>
-                    <ItemsControl ItemsSource="{Binding Gallery.Groups}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Margin="0,8,0,0">
-                                    <TextBlock Foreground="#73C8E8" FontSize="11" Text="{Binding Name}" Margin="0,0,0,4"/>
-                                    <ItemsControl ItemsSource="{Binding Cards}" ItemsPanel="{StaticResource WrapItems}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Button Style="{StaticResource EffectCard}" ToolTip="{Binding Description}"
-                                                        Command="{Binding DataContext.Gallery.Select, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                        CommandParameter="{Binding}">
-                                                    <StackPanel>
-                                                        <controls:RingPreview Frame="{Binding Frame}" Width="64" Height="64" Margin="0,2,0,6"/>
-                                                        <TextBlock Text="{Binding Name}" FontSize="11" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="92" Foreground="#E9EDF5"/>
-                                                    </StackPanel>
-                                                </Button>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
-            <!-- Palettes -->
-            <Border Style="{StaticResource Panel}" Margin="0,0,0,16">
-                <StackPanel>
-                    <TextBlock FontWeight="SemiBold" Text="PALETTE"/>
-                    <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="11" Margin="0,2,0,10"
-                               Text="Recolors every effect. Static and Breathing keep the primary color. Picking a primary/secondary color below switches to those two colors instead."/>
-                    <ItemsControl ItemsSource="{Binding PalettePicker.Options}" ItemsPanel="{StaticResource WrapItems}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Button Style="{StaticResource PaletteChip}"
-                                        Command="{Binding DataContext.PalettePicker.Select, RelativeSource={RelativeSource AncestorType=Window}}"
-                                        CommandParameter="{Binding}">
-                                    <StackPanel>
-                                        <Border Background="{Binding Preview}" Height="14" CornerRadius="4" Margin="0,0,0,5"/>
-                                        <TextBlock Text="{Binding Name}" FontSize="11" TextAlignment="Center" Foreground="#E9EDF5"/>
-                                    </StackPanel>
-                                </Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <DockPanel Margin="0,6,0,0">
-                        <Button DockPanel.Dock="Right" Content="Apply custom" Margin="10,5,0,8" Command="{Binding PalettePicker.ApplyCustom}"/>
-                        <TextBox Text="{Binding PalettePicker.CustomText, UpdateSourceTrigger=PropertyChanged}"
-                                 ToolTip="2 to 5 hex colors separated by commas, e.g. FF0080, 00FFFF, 6633FF"/>
-                    </DockPanel>
-                </StackPanel>
-            </Border>
-
-            <Grid>
+        <TabControl Margin="28,0,28,12">
+            <!-- Effects -->
+            <TabItem Header="{loc:T tab.effects}">
+                <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="20"/>
-                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="310"/>
                 </Grid.ColumnDefinitions>
-
-                <!-- Effect controls -->
-                <Border Style="{StaticResource Panel}">
-                    <StackPanel>
-                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="Effect controls"/>
-                        <TextBlock Margin="0,12,0,0" Foreground="{StaticResource MutedTextBrush}" Text="Selected effect"/>
-                        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding SelectedEffect.Name}" Margin="0,2,0,2"/>
-                        <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="12" Text="{Binding SelectedEffect.Description}" Margin="0,0,0,4"/>
-                        <TextBlock Foreground="{StaticResource AccentTextBrush}" FontSize="11" Text="{Binding AudioStatus}" Margin="0,0,0,12"/>
-
-                        <TextBlock Text="{Binding Speed, StringFormat='Speed: {0}'}"/>
-                        <Slider Minimum="1" Maximum="5" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Speed}" Margin="0,4,0,12"/>
-
-                        <TextBlock Text="{Binding Brightness, StringFormat='Brightness: {0}%'}"/>
-                        <Slider Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Brightness}" Margin="0,4,0,12"/>
-
-                        <TextBlock Text="Frame rate limit"/>
-                        <ComboBox ItemsSource="{Binding Rates}" SelectedItem="{Binding Fps, Mode=TwoWay}"/>
-
-                        <CheckBox Content="Reverse motion" IsChecked="{Binding Reverse}"/>
-
-                        <TextBlock Margin="0,12,0,0" Text="Meteor repeats"/>
-                        <ComboBox ItemsSource="{Binding MeteorCounts}" SelectedItem="{Binding MeteorCount}"/>
-
-                        <CheckBox Content="Hue interpolation for custom palette" IsChecked="{Binding HueBlend}"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- Colors and layout -->
-                <Border Grid.Column="2" Style="{StaticResource Panel}">
-                    <StackPanel>
-                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="Color and profile"/>
-
-                        <TextBlock Margin="0,12,0,0" Text="Primary color (RRGGBB)"/>
-                        <TextBox Text="{Binding Hex, UpdateSourceTrigger=LostFocus}"/>
-                        <ItemsControl ItemsSource="{Binding Swatches}" ItemsPanel="{StaticResource WrapItems}" Margin="0,0,0,8">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Button Style="{StaticResource SwatchButton}" Background="{Binding Brush}" ToolTip="{Binding Hex}"
-                                            Command="{Binding DataContext.PickPrimaryColor, RelativeSource={RelativeSource AncestorType=Window}}"
-                                            CommandParameter="{Binding Hex}"/>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-
-                        <TextBlock Text="Secondary color (Rainbow / Chase / Aurora)"/>
-                        <TextBox Text="{Binding SecondaryHex, UpdateSourceTrigger=LostFocus}"/>
-                        <ItemsControl ItemsSource="{Binding Swatches}" ItemsPanel="{StaticResource WrapItems}" Margin="0,0,0,8">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Button Style="{StaticResource SwatchButton}" Background="{Binding Brush}" ToolTip="{Binding Hex}"
-                                            Command="{Binding DataContext.PickSecondaryColor, RelativeSource={RelativeSource AncestorType=Window}}"
-                                            CommandParameter="{Binding Hex}"/>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-
-                        <CheckBox Content="Use custom colors for animated effects" IsChecked="{Binding CustomColors}" Margin="0,3,0,8"/>
-                        <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="12"
-                                   Text="Default palettes retained. Brightness scales from 0 to 100% of the allowed color. RGB sum ≤ 288. Static uses all lamps; animated effects use three multi-update packets."/>
-
-                        <Expander Header="Advanced LED order" Foreground="#E9EDF5" Margin="0,10,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,14,12,0">
+                        <Border Style="{StaticResource Panel}" Margin="0,0,0,14">
                             <StackPanel>
-                                <CheckBox Margin="0,8,0,4" Content="Use legacy 24-slot geometry" IsChecked="{Binding LegacyLayout}"/>
-                                <CheckBox Margin="0,4,0,4" Content="Compatibility: separate black clear" IsChecked="{Binding SeparateClear}"/>
-                                <TextBox Text="{Binding OrderText, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="65"/>
-                                <WrapPanel>
-                                    <Button Content="Apply LED order" Command="{Binding ApplyOrder}"/>
-                                    <Button Content="Reset order" Command="{Binding ResetOrder}"/>
-                                </WrapPanel>
-                                <TextBlock Margin="0,8,0,0" Foreground="{StaticResource MutedTextBrush}" FontSize="11"
-                                           Text="Use each ID in the selected profile once. Legacy changes geometry, not the v1.2 brightness/phase fixes."/>
+                                <TextBlock FontWeight="SemiBold" Text="{loc:T gallery.title}"/>
+                                <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="11" Margin="0,2,0,6" Text="{loc:T gallery.hint}"/>
+                                <ItemsControl ItemsSource="{Binding Gallery.Groups}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,8,0,0">
+                                                <TextBlock Foreground="#73C8E8" FontSize="11" Text="{Binding Name}" Margin="0,0,0,4"/>
+                                                <ItemsControl ItemsSource="{Binding Cards}" ItemsPanel="{StaticResource WrapItems}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Button Style="{StaticResource EffectCard}" ToolTip="{Binding Description}"
+                                                                    Command="{Binding DataContext.Gallery.Select, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                    CommandParameter="{Binding}">
+                                                                <StackPanel>
+                                                                    <controls:RingPreview Frame="{Binding Frame}" Width="64" Height="64" Margin="0,2,0,6"/>
+                                                                    <TextBlock Text="{Binding Name}" FontSize="11" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="92" Foreground="#E9EDF5"/>
+                                                                </StackPanel>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </StackPanel>
-                        </Expander>
+                        </Border>
+
+                        <Border Style="{StaticResource Panel}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock FontWeight="SemiBold" Text="{loc:T palette.title}"/>
+                                <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="11" Margin="0,2,0,10" Text="{loc:T palette.hint}"/>
+                                <ItemsControl ItemsSource="{Binding PalettePicker.Options}" ItemsPanel="{StaticResource WrapItems}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource PaletteChip}"
+                                                    Command="{Binding DataContext.PalettePicker.Select, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}">
+                                                <StackPanel>
+                                                    <Border Background="{Binding Preview}" Height="14" CornerRadius="4" Margin="0,0,0,5"/>
+                                                    <TextBlock Text="{Binding Name}" FontSize="11" TextAlignment="Center" Foreground="#E9EDF5"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <DockPanel Margin="0,6,0,0">
+                                    <Button DockPanel.Dock="Right" Content="{loc:T palette.apply}" Margin="10,5,0,8" Command="{Binding PalettePicker.ApplyCustom}"/>
+                                    <TextBox Text="{Binding PalettePicker.CustomText, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:T palette.tip}"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
-                </Border>
-            </Grid>
+                </ScrollViewer>
+                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,14,12,0">
+                        <!-- Controls shown only for the options the selected effect actually uses -->
+                        <Border Style="{StaticResource Panel}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding SelectedEffectName}"/>
+                                <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="12" Text="{Binding SelectedEffectDescription}" Margin="0,2,0,2"/>
+                                <TextBlock Foreground="{StaticResource AccentTextBrush}" FontSize="11" Text="{Binding AudioStatus}" Margin="0,0,0,10"/>
 
-            <!-- Tray and startup -->
-            <Border Style="{StaticResource Panel}" Margin="0,16,0,0">
-                <StackPanel>
-                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="Tray and startup"/>
-                    <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="11" Margin="0,2,0,8"
-                               Text="Lighting is always handed back to the controller before the PC sleeps or signs out. Changes are saved automatically."/>
-                    <CheckBox Margin="0,4" Content="Closing the window keeps Studio running in the tray" IsChecked="{Binding CloseToTray}"/>
-                    <CheckBox Margin="0,4" Content="Start Studio with Windows (per-user, no administrator rights)" IsChecked="{Binding StartWithWindows}"/>
-                    <CheckBox Margin="0,4" Content="Start minimized to the tray" IsChecked="{Binding StartMinimized}"/>
-                    <CheckBox Margin="0,4" Content="Start lighting when Studio opens (counts as your authorization)" IsChecked="{Binding StartLightingOnLaunch}"/>
-                    <CheckBox Margin="0,4" Content="Resume lighting after the PC wakes from sleep" IsChecked="{Binding ResumeAfterSleep}"/>
-                </StackPanel>
-            </Border>
+                                <StackPanel Visibility="{Binding ShowSpeed, Converter={StaticResource BoolToVis}}">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Speed}"/>
+                                        <TextBlock Text="{loc:T speed}"/>
+                                    </DockPanel>
+                                    <Slider Minimum="1" Maximum="5" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Speed}" Margin="0,4,0,12"/>
+                                </StackPanel>
 
-            <CheckBox Margin="0,16,0,12" IsChecked="{Binding Consent}">
-                <TextBlock Text="I closed other RGB apps (including Vivid LED DJ), disabled Dynamic Lighting and set breathing mode in BIOS or Vivid LED DJ. I authorize lighting changes."/>
-            </CheckBox>
-            <WrapPanel>
-                <Button Content="Start lighting" Background="#216B73" Command="{Binding Start}"/>
-                <Button Content="Stop / restore lighting" Command="{Binding Stop}"/>
-            </WrapPanel>
-            <TextBlock Margin="0,14,0,4" Foreground="{StaticResource AccentTextBrush}" Text="{Binding Status}"/>
-            <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="11"
-                       Text="Normal stop and close attempt to restore autonomous lighting. Forced termination or USB failure can prevent restoration. No vendor writes."/>
-        </StackPanel>
-    </ScrollViewer>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Brightness, StringFormat='{}{0}%'}"/>
+                                    <TextBlock Text="{loc:T brightness}"/>
+                                </DockPanel>
+                                <Slider Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Brightness}" Margin="0,4,0,12"/>
+
+                                <CheckBox Content="{loc:T reverse}" IsChecked="{Binding Reverse}" Margin="0,0,0,8"
+                                          Visibility="{Binding ShowReverse, Converter={StaticResource BoolToVis}}"/>
+
+                                <StackPanel Visibility="{Binding ShowMeteorCount, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{loc:T meteors}"/>
+                                    <ComboBox ItemsSource="{Binding MeteorCounts}" SelectedItem="{Binding MeteorCount}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <!-- Colors -->
+            <TabItem Header="{loc:T tab.colors}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Style="{StaticResource Panel}" Margin="0,14,12,14">
+                        <StackPanel>
+                            <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="12" Text="{loc:T colors.hint}" Margin="0,0,0,10"/>
+
+                            <TextBlock Text="{loc:T colors.primary}"/>
+                            <TextBox Text="{Binding Hex, UpdateSourceTrigger=LostFocus}"/>
+                            <ItemsControl ItemsSource="{Binding Swatches}" ItemsPanel="{StaticResource WrapItems}" Margin="0,0,0,10">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource SwatchButton}" Background="{Binding Brush}" ToolTip="{Binding Hex}"
+                                                Command="{Binding DataContext.PickPrimaryColor, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding Hex}"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <StackPanel Visibility="{Binding ShowSecondary, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{loc:T colors.secondary}"/>
+                                <TextBox Text="{Binding SecondaryHex, UpdateSourceTrigger=LostFocus}"/>
+                                <ItemsControl ItemsSource="{Binding Swatches}" ItemsPanel="{StaticResource WrapItems}" Margin="0,0,0,10">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource SwatchButton}" Background="{Binding Brush}" ToolTip="{Binding Hex}"
+                                                    Command="{Binding DataContext.PickSecondaryColor, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding Hex}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                            <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="12" Margin="0,0,0,10" Text="{loc:T colors.primaryOnly}"
+                                       Visibility="{Binding ShowSecondary, Converter={StaticResource InvertedBoolToVis}}"/>
+
+                            <CheckBox Content="{loc:T colors.useCustom}" IsChecked="{Binding CustomColors}" Margin="0,3,0,8"/>
+                            <CheckBox Content="{loc:T colors.hueBlend}" IsChecked="{Binding HueBlend}" Margin="0,0,0,8"
+                                      Visibility="{Binding ShowHueBlend, Converter={StaticResource BoolToVis}}"/>
+                            <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="12" Text="{loc:T colors.note}"/>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Advanced -->
+            <TabItem Header="{loc:T tab.advanced}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Style="{StaticResource Panel}" Margin="0,14,12,14">
+                        <StackPanel>
+                            <TextBlock Text="{loc:T advanced.fps}"/>
+                            <ComboBox ItemsSource="{Binding Rates}" SelectedItem="{Binding Fps, Mode=TwoWay}" HorizontalAlignment="Left" MinWidth="120"/>
+
+                            <CheckBox Margin="0,8,0,4" Content="{loc:T advanced.legacy}" IsChecked="{Binding LegacyLayout}"/>
+                            <CheckBox Margin="0,4,0,8" Content="{loc:T advanced.separateClear}" IsChecked="{Binding SeparateClear}"/>
+
+                            <TextBlock Margin="0,8,0,0" Text="{loc:T advanced.order}"/>
+                            <TextBox Text="{Binding OrderText, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="65"/>
+                            <WrapPanel>
+                                <Button Content="{loc:T advanced.applyOrder}" Command="{Binding ApplyOrder}"/>
+                                <Button Content="{loc:T advanced.resetOrder}" Command="{Binding ResetOrder}"/>
+                            </WrapPanel>
+                            <TextBlock Margin="0,8,0,0" Foreground="{StaticResource MutedTextBrush}" FontSize="11" Text="{loc:T advanced.hint}"/>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Application -->
+            <TabItem Header="{loc:T tab.app}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Style="{StaticResource Panel}" Margin="0,14,12,14">
+                        <StackPanel>
+                            <TextBlock Text="{loc:T app.language}"/>
+                            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" HorizontalAlignment="Left" MinWidth="160">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" Foreground="#141820"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="11" Margin="0,8,0,8" Text="{loc:T app.hint}"/>
+                            <CheckBox Margin="0,4" Content="{loc:T app.closeToTray}" IsChecked="{Binding CloseToTray}"/>
+                            <CheckBox Margin="0,4" Content="{loc:T app.startWithWindows}" IsChecked="{Binding StartWithWindows}"/>
+                            <CheckBox Margin="0,4" Content="{loc:T app.startMinimized}" IsChecked="{Binding StartMinimized}"/>
+                            <CheckBox Margin="0,4" Content="{loc:T app.startLighting}" IsChecked="{Binding StartLightingOnLaunch}"/>
+                            <CheckBox Margin="0,4" Content="{loc:T app.resume}" IsChecked="{Binding ResumeAfterSleep}"/>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
 </Window>

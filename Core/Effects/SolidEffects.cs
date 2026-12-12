@@ -6,6 +6,7 @@ namespace Biostar.Core.Effects;
 
 public sealed class StaticEffect : EffectBase
 {
+    public override bool UsesSecondaryColor => false;
     public override Effect Id => Effect.Static;
     public override EffectInfo Info { get; } = new("Static", EffectCategory.Solid, "One steady color on every lamp.");
     public override bool IsConstant => true;
@@ -17,6 +18,7 @@ public sealed class StaticEffect : EffectBase
 /// <summary>Primary color fading in and out; gamma 2.2 on the envelope keeps the dark end smooth.</summary>
 public sealed class BreathingEffect : EffectBase
 {
+    public override bool UsesSecondaryColor => false;
     private const double Floor = 0.015;
     private const double Range = 0.985;
     private const double Gamma = 2.2;

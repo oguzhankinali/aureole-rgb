@@ -9,6 +9,7 @@ public sealed class MeteorEffect : EffectBase
     private static readonly ColorF DefaultColor = new(0.18, 0.72, 1);
 
     public override Effect Id => Effect.Meteor;
+    public override bool UsesMeteorCount => true;
     public override EffectInfo Info { get; } = new("Meteor", EffectCategory.Motion, "Bright heads with fading tails; set 1 or 2 repeats.");
 
     public override EffectSample Sample(double position, double phase, in EffectOptions options) =>

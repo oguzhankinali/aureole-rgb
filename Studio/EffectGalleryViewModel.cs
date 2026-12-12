@@ -9,19 +9,31 @@ using Biostar.Core.Configuration;
 using Biostar.Core.Devices;
 using Biostar.Core.Effects;
 using Biostar.Core.Rendering;
+using Biostar.Studio.Localization;
 
 namespace Biostar.Studio;
 
-public sealed class EffectCard(IEffect effect) : INotifyPropertyChanged
+public sealed class EffectCard : INotifyPropertyChanged
 {
+    private readonly IEffect effect;
     private Rgb[] frame = [];
     private bool isSelected;
+
+    public EffectCard(IEffect effect)
+    {
+        this.effect = effect;
+        Localizer.Instance.PropertyChanged += (_, _) =>
+        {
+            Notify(nameof(Name));
+            Notify(nameof(Description));
+        };
+    }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public Effect Id => effect.Id;
-    public string Name => effect.Info.Name;
-    public string Description => effect.Info.Description;
+    public string Name => Localizer.Instance[$"effect.{effect.Id}.name"];
+    public string Description => Localizer.Instance[$"effect.{effect.Id}.desc"];
 
     public Rgb[] Frame
     {
@@ -38,7 +50,22 @@ public sealed class EffectCard(IEffect effect) : INotifyPropertyChanged
     private void Notify([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }
 
-public sealed record EffectGroup(string Name, IReadOnlyList<EffectCard> Cards);
+public sealed class EffectGroup : INotifyPropertyChanged
+{
+    private readonly EffectCategory category;
+
+    public EffectGroup(EffectCategory category, IReadOnlyList<EffectCard> cards)
+    {
+        this.category = category;
+        Cards = cards;
+        Localizer.Instance.PropertyChanged += (_, _) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public string Name => Localizer.Instance[$"category.{category}"];
+    public IReadOnlyList<EffectCard> Cards { get; }
+}
 
 /// <summary>
 /// Animates a small preview of every effect using the user's current colors and speed.
@@ -68,7 +95,7 @@ public sealed class EffectGalleryViewModel
         cards = EffectCatalog.All.Select(effect => new EffectCard(effect)).ToArray();
         Groups = cards
             .GroupBy(card => EffectCatalog.Get(card.Id).Info.Category)
-            .Select(group => new EffectGroup(group.Key.ToString(), group.ToArray()))
+            .Select(group => new EffectGroup(group.Key, group.ToArray()))
             .ToArray();
         Select = new RelayCommand(card => select(((EffectCard)card!).Id));
 

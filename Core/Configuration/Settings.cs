@@ -29,9 +29,13 @@ public sealed record Settings(
     bool CloseToTray = false,
     bool StartMinimized = false,
     bool StartLightingOnLaunch = false,
-    bool ResumeAfterSleep = false)
+    bool ResumeAfterSleep = false,
+    string Language = "")
 {
     public const int CurrentSchemaVersion = 3;
+
+    /// <summary>Language codes the interface offers. An empty setting follows the Windows language.</summary>
+    public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "tr"];
 
     public static IReadOnlyList<int> SupportedFps { get; } = [30, 50];
     public static IReadOnlyList<int> SupportedMeteorCounts { get; } = [1, 2];

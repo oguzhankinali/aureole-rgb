@@ -15,7 +15,8 @@ public static class SettingsValidator
             && settings.Brightness is >= 0 and <= 100
             && Settings.SupportedFps.Contains(settings.Fps)
             && Settings.SupportedMeteorCounts.Contains(settings.MeteorCount)
-            && settings.SchemaVersion == Settings.CurrentSchemaVersion;
+            && settings.SchemaVersion == Settings.CurrentSchemaVersion
+            && (settings.Language == "" || Settings.SupportedLanguages.Contains(settings.Language));
         if (!valid) throw new ArgumentException("Invalid settings.");
 
         HexColor.Parse(settings.Hex);

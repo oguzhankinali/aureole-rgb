@@ -91,6 +91,18 @@ public class ProfileAndSettingsTests
         SettingsValidator.Validate(settings, Device);
     }
 
+    [Theory]
+    [InlineData("", true)]
+    [InlineData("en", true)]
+    [InlineData("tr", true)]
+    [InlineData("de", false)]
+    public void OnlyKnownLanguagesAreValid(string language, bool valid)
+    {
+        var settings = new Settings(Language: language);
+        if (valid) SettingsValidator.Validate(settings, Device);
+        else Assert.Throws<ArgumentException>(() => SettingsValidator.Validate(settings, Device));
+    }
+
     [Fact]
     public void AttributesReportIsParsed()
     {

@@ -13,8 +13,8 @@ internal sealed class SettingsStore(DeviceProfile profile, string directory)
     private string FilePath => Path.Combine(directory, "settings.json");
     private string V12FilePath => Path.Combine(Path.GetDirectoryName(directory)!, "BiostarRgbStudioV12", "settings.json");
 
-    /// <summary>Returns the stored settings (or defaults) and an optional message for the status line.</summary>
-    public (Settings Settings, string? Message) Load()
+    /// <summary>Returns the stored settings (or defaults) and an optional status message as a text key plus detail.</summary>
+    public (Settings Settings, string? MessageKey, string? Detail) Load()
     {
         try
         {
@@ -22,20 +22,20 @@ internal sealed class SettingsStore(DeviceProfile profile, string directory)
             {
                 var settings = Read(FilePath);
                 SettingsValidator.Validate(settings, profile);
-                return (settings, null);
+                return (settings, null, null);
             }
 
             if (File.Exists(V12FilePath))
             {
                 var migrated = SettingsMigration.FromV12(Read(V12FilePath), profile);
-                return (migrated, "v1.2 settings imported; old LED order retained in Legacy24.");
+                return (migrated, "st.imported", null);
             }
 
-            return (new Settings(), null);
+            return (new Settings(), null, null);
         }
         catch (Exception e)
         {
-            return (new Settings(), "Settings not loaded: " + e.Message);
+            return (new Settings(), "st.notLoaded", e.Message);
         }
     }
 

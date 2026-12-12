@@ -5,18 +5,31 @@ using System.Windows.Media;
 using Biostar.Core.Colors;
 using Biostar.Core.Configuration;
 using Biostar.Core.Effects;
+using Biostar.Studio.Localization;
 
 namespace Biostar.Studio;
 
-public sealed class PaletteOption(string key, string name, Brush preview) : INotifyPropertyChanged
+public sealed class PaletteOption : INotifyPropertyChanged
 {
-    private Brush preview = preview;
+    private Brush preview;
     private bool isSelected;
+
+    public PaletteOption(string key, Brush preview)
+    {
+        Key = key;
+        this.preview = preview;
+        Localizer.Instance.PropertyChanged += (_, _) => Notify(nameof(Name));
+    }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public string Key { get; } = key;
-    public string Name { get; } = name;
+    public string Key { get; }
+
+    public string Name => Localizer.Instance[Key switch
+    {
+        PaletteLibrary.EffectDefaultKey => "palette.default",
+        _ => $"palette.{Key}"
+    }];
 
     public Brush Preview
     {
@@ -53,12 +66,12 @@ public sealed class PalettePickerViewModel : INotifyPropertyChanged
         var current = settings();
         var customColors = current.CustomPalette ?? DefaultCustomPalette;
         customText = string.Join(", ", customColors);
-        custom = new PaletteOption(PaletteLibrary.CustomKey, "Custom", GradientOf(PaletteLibrary.ParseCustom(customColors)));
+        custom = new PaletteOption(PaletteLibrary.CustomKey, GradientOf(PaletteLibrary.ParseCustom(customColors)));
 
         Options =
         [
-            new PaletteOption(PaletteLibrary.EffectDefaultKey, "Effect default", Freeze(new SolidColorBrush(Color.FromRgb(0x39, 0x47, 0x5C)))),
-            .. PaletteLibrary.BuiltIn.Select(p => new PaletteOption(p.Name, p.Name, GradientOf(p.Colors))),
+            new PaletteOption(PaletteLibrary.EffectDefaultKey, Freeze(new SolidColorBrush(Color.FromRgb(0x39, 0x47, 0x5C)))),
+            .. PaletteLibrary.BuiltIn.Select(p => new PaletteOption(p.Name, GradientOf(p.Colors))),
             custom
         ];
         Select = new RelayCommand(option => Choose(((PaletteOption)option!).Key));
@@ -105,11 +118,11 @@ public sealed class PalettePickerViewModel : INotifyPropertyChanged
             custom.Preview = GradientOf(parsed);
             CustomText = string.Join(", ", colors);
             MarkSelected(PaletteLibrary.CustomKey);
-            status("Custom palette applied.");
+            status(Localizer.Instance["st.paletteApplied"]);
         }
         catch (Exception e) when (e is ArgumentException or FormatException)
         {
-            status($"Custom palette: use {PaletteLibrary.MinCustomColors}-{PaletteLibrary.MaxCustomColors} hex colors, e.g. FF0080, 00FFFF, 6633FF.");
+            status(Localizer.Instance.Format("st.paletteInvalid", PaletteLibrary.MinCustomColors, PaletteLibrary.MaxCustomColors));
         }
     }
 

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using Biostar.Studio.Localization;
 
 namespace Biostar.Studio;
 
@@ -25,7 +26,9 @@ public partial class MainWindow : Window
             startLighting: () => viewModel.Start.Execute(null),
             stopLighting: () => viewModel.Stop.Execute(null),
             exit: ExitApplication);
-        viewModel.SessionStateChanged += () => tray.Text = viewModel.IsRunning ? "BIOSTAR RGB Studio — lighting on" : "BIOSTAR RGB Studio";
+        viewModel.SessionStateChanged += UpdateTrayTexts;
+        Localizer.Instance.PropertyChanged += (_, _) => UpdateTrayTexts();
+        UpdateTrayTexts();
 
         UpdateGalleryActivity();
         viewModel.StartOnLaunchIfEnabled();
@@ -51,6 +54,13 @@ public partial class MainWindow : Window
     {
         viewModel.CloseToTray = false;
         Close();
+    }
+
+    private void UpdateTrayTexts()
+    {
+        var text = Localizer.Instance;
+        tray.SetMenuTexts(text["tray.open"], text["tray.start"], text["tray.stop"], text["tray.exit"]);
+        tray.Text = viewModel.IsRunning ? text["tray.on"] : "BIOSTAR RGB Studio";
     }
 
     private void UpdateGalleryActivity() =>

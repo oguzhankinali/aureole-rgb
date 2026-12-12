@@ -10,6 +10,7 @@ using Biostar.Core.Devices;
 using Biostar.Core.Effects;
 using Biostar.Core.Session;
 using Biostar.Infrastructure;
+using Biostar.Studio.Localization;
 using Microsoft.Win32;
 using HexColor = Biostar.Core.Colors.HexColor;
 
@@ -46,7 +47,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private Task? hardwareSession;
     private bool lastSessionFailed;
     private bool resumeAfterWake;
-    private string status = "Ready — hardware is not connected";
+    private string status = string.Empty;
     private string frameRate = "—";
     private string orderText;
     private bool consent;
@@ -58,9 +59,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
         store = new SettingsStore(profile, directory);
         appLog = new AppLog(directory);
 
-        var (loaded, message) = store.Load();
+        var (loaded, messageKey, detail) = store.Load();
         settings = loaded;
-        if (message != null) status = message;
+        Localizer.Instance.SetLanguage(Localizer.Resolve(settings.Language));
+        status = messageKey == null ? Localizer.Instance["st.ready"] : Localizer.Instance.Format(messageKey, detail ?? string.Empty);
+        Localizer.Instance.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(Localizer.Language)) NotifyLanguageChanged(); };
         orderText = FormatOrder(SettingsValidator.ActiveOrder(settings, profile));
         ResetPreview();
 
@@ -93,12 +96,35 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public string DeviceTitle => $"{profile.DisplayName}  /  {profile.UsbId}";
     public EffectGalleryViewModel Gallery { get; }
     public PalettePickerViewModel PalettePicker { get; }
-    public EffectInfo SelectedEffect => EffectCatalog.Get(settings.Effect).Info;
+    private IEffect CurrentEffect => EffectCatalog.Get(settings.Effect);
+
+    public string SelectedEffectName => Localizer.Instance[$"effect.{settings.Effect}.name"];
+    public string SelectedEffectDescription => Localizer.Instance[$"effect.{settings.Effect}.desc"];
+
+    // Options are shown only when the selected effect actually reads them.
+    public bool ShowSpeed => !CurrentEffect.IsConstant;
+    public bool ShowReverse => CurrentEffect.SupportsReverse;
+    public bool ShowMeteorCount => CurrentEffect.UsesMeteorCount;
+    public bool ShowSecondary => CurrentEffect.UsesSecondaryColor;
+    public bool ShowHueBlend => settings.CustomColors && CurrentEffect.UsesSecondaryColor;
+
+    public IReadOnlyList<LanguageOption> Languages => LanguageOption.All;
+
+    public LanguageOption SelectedLanguage
+    {
+        get => Languages.First(language => language.Code == Localizer.Instance.Language);
+        set
+        {
+            if (value == null) return;
+            Update(settings with { Language = value.Code });
+            Localizer.Instance.SetLanguage(value.Code);
+        }
+    }
 
     /// <summary>Shown under the selected effect while music sync is active.</summary>
     public string AudioStatus => !EffectCatalog.UsesAudio(settings.Effect) ? string.Empty
-        : audio.IsRunning ? $"♪ Listening to {audio.DeviceName} — levels only, nothing is recorded."
-        : "♪ No audio output found; previews use a demo beat.";
+        : audio.IsRunning ? Localizer.Instance.Format("audio.listening", audio.DeviceName ?? string.Empty)
+        : Localizer.Instance["audio.none"];
     public IReadOnlyList<int> Rates => Settings.SupportedFps;
     public IReadOnlyList<int> MeteorCounts => Settings.SupportedMeteorCounts;
     public IReadOnlyList<ColorSwatch> Swatches { get; }
@@ -119,7 +145,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             if (!EffectCatalog.Contains(value)) return;
             Update(settings with { Effect = value });
             Gallery.MarkSelected(value);
-            Notify(nameof(SelectedEffect));
+            NotifyEffectOptions();
             UpdateAudioCapture();
         }
     }
@@ -194,7 +220,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             var format = profile.Format;
             int packets = profile.TransmitIds.Length / format.MultiUpdateBatch;
             double maxFps = 1_000_000.0 / format.MinUpdateIntervalUs;
-            return $"{profile.GetLayout(settings.Layout).Description} • {packets} × {format.MultiUpdateBatch} HID packets • {maxFps:0} FPS target";
+            return Localizer.Instance.Format("profile.format", profile.GetLayout(settings.Layout).Description, packets, format.MultiUpdateBatch, maxFps.ToString("0"));
         }
     }
 
@@ -239,7 +265,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             }
             catch (Exception e)
             {
-                Status = "Could not change Windows startup: " + e.Message;
+                Status = Localizer.Instance.Format("st.startupFailed", e.Message);
             }
 
             Notify();
@@ -371,7 +397,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         // USB devices re-enumerate after wake, so the first attempt may find the controller not ready.
         for (int attempt = 1; attempt <= ResumeAttempts; attempt++)
         {
-            Status = $"Resuming lighting after sleep (attempt {attempt}/{ResumeAttempts})...";
+            Status = Localizer.Instance.Format("st.resuming", attempt, ResumeAttempts);
             await Task.Delay(ResumeDelay);
             if (running != null) await running;
             if (!Consent || Busy) return;
@@ -388,6 +414,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         SettingsValidator.Validate(next, profile);
         Volatile.Write(ref settings, next); // Read by the session thread every frame.
         ScheduleSave();
+        Notify(nameof(ShowHueBlend));
         if (property != null) Notify(property);
     }
 
@@ -405,7 +432,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
         catch (Exception)
         {
-            Status = "Use six valid hex digits (RRGGBB).";
+            Status = Localizer.Instance["st.badHex"];
         }
 
         // Re-read the value after the binding completes so an invalid entry snaps back.
@@ -422,7 +449,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 Update(settings.WithOrder(settings.Layout, order), nameof(OrderText));
 
             OrderText = FormatOrder(order);
-            Status = "LED order applied.";
+            Status = Localizer.Instance["st.orderApplied"];
         }
         catch (Exception e)
         {
@@ -452,7 +479,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
         catch (Exception e)
         {
-            Status = "Settings not saved: " + e.Message;
+            Status = Localizer.Instance.Format("st.notSaved", e.Message);
         }
     }
 
@@ -460,7 +487,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         if (Busy || !Consent) return;
         Busy = true;
-        Status = "Checking device...";
+        Status = Localizer.Instance["st.checking"];
         stop = new CancellationTokenSource();
         running = RunSessionAsync(stop.Token);
     }
@@ -478,7 +505,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 () => session.Run(
                     () => Volatile.Read(ref settings),
                     token,
-                    text => dispatcher.InvokeAsync(() => Status = text),
+                    text => dispatcher.InvokeAsync(() => Status = Localizer.Instance.Translate(text)),
                     preview =>
                     {
                         dispatcher.InvokeAsync(() => ShowPreview(preview));
@@ -492,19 +519,19 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
         catch (OperationCanceledException)
         {
-            Status = "Stopped before hardware activation.";
+            Status = Localizer.Instance["st.cancelled"];
         }
         catch (SessionFailedException e)
         {
             lastSessionFailed = true;
             appLog.Error(e + "\nRestore: " + e.RestoreError);
-            Status = e.Restored ? "Stopped: " + e.Message : "RESTORE NOT VERIFIED — check lighting; use Recovery if needed.";
+            Status = e.Restored ? Localizer.Instance.Format("st.stopped", e.Message) : Localizer.Instance["st.notRestored"];
         }
         catch (Exception e)
         {
             lastSessionFailed = true;
             appLog.Error(e.ToString());
-            Status = "Could not start / session ended: " + e.Message + ". Check lighting; retry after resolving.";
+            Status = Localizer.Instance.Format("st.failed", e.Message);
         }
         finally
         {
@@ -531,6 +558,24 @@ public sealed class MainViewModel : INotifyPropertyChanged
         FrameRate = preview.Effect == Effect.Static ? "Static · color held"
             : preview.Fps == 0 ? "Starting…"
             : $"{preview.Fps:F1} FPS · p95 {preview.P95Gap:F2} ms";
+    }
+
+    private void NotifyEffectOptions()
+    {
+        foreach (var property in new[]
+        {
+            nameof(SelectedEffectName), nameof(SelectedEffectDescription), nameof(ShowSpeed), nameof(ShowReverse),
+            nameof(ShowMeteorCount), nameof(ShowSecondary), nameof(ShowHueBlend)
+        })
+            Notify(property);
+    }
+
+    private void NotifyLanguageChanged()
+    {
+        NotifyEffectOptions();
+        Notify(nameof(AudioStatus));
+        Notify(nameof(ProfileDescription));
+        Notify(nameof(SelectedLanguage));
     }
 
     /// <summary>Listens to system audio only while a music effect is selected.</summary>
