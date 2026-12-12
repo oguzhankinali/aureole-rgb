@@ -1,0 +1,39 @@
+name: Device test report
+description: Report how Aureole behaves on another BIOSTAR board (or add data for a new device profile)
+labels: [device]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Aureole is only verified on the BIOSTAR B850MT2-E DJ. Reports from other boards are the most useful contribution.
+        The Application tab lists detected lighting devices (read-only scan). **Do not try unsupported devices on hardware you cannot afford to risk**, and never attach vendor files.
+  - type: input
+    id: board
+    attributes:
+      label: Motherboard model and BIOS version
+    validations:
+      required: true
+  - type: input
+    id: usb-id
+    attributes:
+      label: USB ID and device name shown on the Application tab
+      placeholder: "04FB:A072 BIOSTAR MSFT 6K7732"
+    validations:
+      required: true
+  - type: dropdown
+    id: listed
+    attributes:
+      label: What does the Application tab say?
+      options: ["Supported", "Detected, not supported yet", "Not listed at all"]
+    validations:
+      required: true
+  - type: textarea
+    id: lights
+    attributes:
+      label: What is connected to the lighting header, and how many lamps does it have?
+      description: For example "one 3-fan ARGB kit, about 60 LEDs", or "none".
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Observations, differences from the B850MT2-E DJ, or the lamp count reported by the device.

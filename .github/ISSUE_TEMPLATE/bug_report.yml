@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in Aureole does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping. **Do not attach vendor software, drivers, firmware or decompiled code.**
+        If your lights stay in an odd state after a crash, close all RGB tools and run the Recovery tool first (see the README).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: board
+    attributes:
+      label: Motherboard and USB ID
+      description: For example "BIOSTAR B850MT2-E DJ, 04FB:A072". The USB ID is shown on the Application tab.
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2
+    validations:
+      required: true
+  - type: dropdown
+    id: vendor-app
+    attributes:
+      label: Is the manufacturer's lighting software (for example Vivid LED DJ) installed?
+      options: ["No", "Yes, but not running", "Yes, and it was running"]
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Paste the end of the newest `session-*.log` and of `errors.log` from `%LOCALAPPDATA%\Aureole`. They contain device state and frame timing, never audio.
+      render: text
