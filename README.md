@@ -97,4 +97,4 @@ AI tools (such as Claude and Gemini) were used during this project, for example 
 
 ## License
 
-See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The software is provided as is, without warranty; use it at your own risk.
