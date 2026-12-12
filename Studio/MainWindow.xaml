@@ -312,6 +312,15 @@
                                 </DockPanel>
                                 <Slider Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Brightness}" Margin="0,4,0,12"/>
 
+                                <StackPanel Visibility="{Binding ShowBeatSensitivity, Converter={StaticResource BoolToVis}}">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding BeatSensitivity}"/>
+                                        <TextBlock Text="{loc:T beatSensitivity}"/>
+                                    </DockPanel>
+                                    <Slider Minimum="1" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding BeatSensitivity}" Margin="0,4,0,4"/>
+                                    <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="11" TextWrapping="Wrap" Text="{loc:T beatSensitivity.hint}" Margin="0,0,0,12"/>
+                                </StackPanel>
+
                                 <CheckBox Content="{loc:T reverse}" IsChecked="{Binding Reverse}" Margin="0,0,0,8"
                                           Visibility="{Binding ShowReverse, Converter={StaticResource BoolToVis}}"/>
 

@@ -20,6 +20,8 @@ internal static class TurkishTexts
         ["speed"] = "Hız",
         ["brightness"] = "Parlaklık",
         ["reverse"] = "Hareketi ters çevir",
+        ["beatSensitivity"] = "Vuruş hassasiyeti",
+        ["beatSensitivity.hint"] = "Yükseldikçe daha hafif bas vuruşlarına tepki verir; düştükçe yalnızca güçlülere.",
         ["meteors"] = "Meteor tekrarı",
         ["palette.title"] = "PALET",
         ["palette.hint"] = "Her efekti yeniden renklendirir. Sabit ve Nefes ana rengi korur. Renkler sekmesinde ana/ikincil renk seçmek bu iki renge geçer.",

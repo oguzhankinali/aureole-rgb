@@ -26,11 +26,25 @@ public sealed class SystemAudioMonitor : IDisposable
     private float[] mono = [];
     private bool wanted;
     private bool disposed;
+    private int beatSensitivity = AudioAnalyzer.DefaultSensitivity;
 
     public SystemAudioMonitor(Action<string> log)
     {
         this.log = log;
         deviceCheck = new Timer(_ => RestartIfDefaultDeviceChanged(), null, DeviceCheckInterval, DeviceCheckInterval);
+    }
+
+    /// <summary>Beat sensitivity (1..10); applies to the running analysis immediately and to later restarts.</summary>
+    public int BeatSensitivity
+    {
+        set
+        {
+            lock (sync)
+            {
+                beatSensitivity = value;
+                if (analyzer != null) analyzer.Sensitivity = value;
+            }
+        }
     }
 
     public bool IsRunning { get { lock (sync) return recorder != null; } }
@@ -64,7 +78,7 @@ public sealed class SystemAudioMonitor : IDisposable
                     .Build();
 
                 format = created.WaveFormat;
-                analyzer = new AudioAnalyzer(format.SampleRate);
+                analyzer = new AudioAnalyzer(format.SampleRate) { Sensitivity = beatSensitivity };
                 created.DataAvailable += OnData;
                 created.RecordingStopped += OnStopped;
                 created.StartRecording();

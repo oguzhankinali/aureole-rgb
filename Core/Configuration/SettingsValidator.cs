@@ -1,3 +1,4 @@
+using Aureole.Core.Audio;
 using Aureole.Core.Colors;
 using Aureole.Core.Devices;
 using Aureole.Core.Effects;
@@ -13,6 +14,7 @@ public static class SettingsValidator
             && profile.HasLayout(settings.Layout)
             && settings.Speed is >= 1 and <= 5
             && settings.Brightness is >= 0 and <= 100
+            && settings.BeatSensitivity is >= AudioAnalyzer.MinSensitivity and <= AudioAnalyzer.MaxSensitivity
             && Settings.SupportedFps.Contains(settings.Fps)
             && Settings.SupportedMeteorCounts.Contains(settings.MeteorCount)
             && settings.SchemaVersion == Settings.CurrentSchemaVersion

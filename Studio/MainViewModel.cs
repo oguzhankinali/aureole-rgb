@@ -81,6 +81,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         PickSecondaryColor = new RelayCommand(hex => SecondaryHex = (string)hex!);
 
         audio = new SystemAudioMonitor(appLog.Info);
+        audio.BeatSensitivity = settings.BeatSensitivity;
         Gallery = new EffectGalleryViewModel(profile, () => Volatile.Read(ref settings), () => audio.IsRunning ? audio.Current : null, effect => Mode = effect);
         Gallery.MarkSelected(settings.Effect);
         UpdateAudioCapture();
@@ -114,6 +115,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public bool ShowReverse => CurrentEffect.SupportsReverse;
     public bool ShowMeteorCount => CurrentEffect.UsesMeteorCount;
     public bool ShowSecondary => CurrentEffect.UsesSecondaryColor;
+    public bool ShowBeatSensitivity => EffectCatalog.UsesAudio(settings.Effect);
     public bool ShowHueBlend => settings.CustomColors && CurrentEffect.UsesSecondaryColor;
 
     public ObservableCollection<DeviceRow> Devices { get; } = [];
@@ -177,6 +179,16 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         get => settings.Fps;
         set { if (Settings.SupportedFps.Contains(value)) Update(settings with { Fps = value }); }
+    }
+
+    public int BeatSensitivity
+    {
+        get => settings.BeatSensitivity;
+        set
+        {
+            Update(settings with { BeatSensitivity = value });
+            audio.BeatSensitivity = settings.BeatSensitivity;
+        }
     }
 
     public int MeteorCount
@@ -612,7 +624,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         foreach (var property in new[]
         {
             nameof(SelectedEffectName), nameof(SelectedEffectDescription), nameof(ShowSpeed), nameof(ShowReverse),
-            nameof(ShowMeteorCount), nameof(ShowSecondary), nameof(ShowHueBlend)
+            nameof(ShowMeteorCount), nameof(ShowSecondary), nameof(ShowHueBlend), nameof(ShowBeatSensitivity)
         })
             Notify(property);
     }

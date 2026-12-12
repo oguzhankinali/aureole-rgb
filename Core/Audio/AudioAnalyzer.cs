@@ -13,7 +13,9 @@ public sealed class AudioAnalyzer
     private const double SilenceRms = 1e-4;
     private const double StaleAfterSeconds = 0.25;   // WASAPI loopback sends nothing while silent.
     private const double StaleFadeSeconds = 0.3;
-    private const double BeatThreshold = 1.45;       // Bass must exceed its recent average by this factor.
+    private const double ThresholdAtDefault = 1.45;  // Bass must exceed its recent average by this factor.
+    private const double ThresholdPerStep = 0.06;    // Each sensitivity step changes the factor by this much.
+    public const int MinSensitivity = 1, MaxSensitivity = 10, DefaultSensitivity = 5;
     private const double MinBeatLevel = 0.3;
     private const double MinBeatIntervalSeconds = 0.28;
     private const int BeatHistoryLength = 100;       // About one second of analysis steps.
@@ -31,6 +33,7 @@ public sealed class AudioAnalyzer
     private double lastDataSeconds = double.NegativeInfinity;
     private double lastBeatSeconds = double.NegativeInfinity;
     private int beatCount;
+    private int sensitivity = DefaultSensitivity;
 
     public AudioAnalyzer(int sampleRate)
     {
@@ -38,6 +41,13 @@ public sealed class AudioAnalyzer
         this.sampleRate = sampleRate;
         for (int i = 0; i < WindowSize; i++)
             hann[i] = 0.5 - 0.5 * Math.Cos(2 * Math.PI * i / (WindowSize - 1));
+    }
+
+    /// <summary>How easily a bass hit counts as a beat (1 = only strong hits, 10 = even soft ones).</summary>
+    public int Sensitivity
+    {
+        get { lock (sync) return sensitivity; }
+        set { lock (sync) sensitivity = Math.Clamp(value, MinSensitivity, MaxSensitivity); }
     }
 
     /// <summary>Adds newly captured samples (mono, -1..1) and updates the levels.</summary>
@@ -127,7 +137,7 @@ public sealed class AudioAnalyzer
         if (bassHistory.Count > BeatHistoryLength) bassHistory.Dequeue();
 
         bool onset = bassHistory.Count >= 10
-                     && bassEnergy > average * BeatThreshold
+                     && bassEnergy > average * (ThresholdAtDefault + (DefaultSensitivity - sensitivity) * ThresholdPerStep)
                      && bass.Value > MinBeatLevel
                      && nowSeconds - lastBeatSeconds > MinBeatIntervalSeconds;
         if (!onset) return;

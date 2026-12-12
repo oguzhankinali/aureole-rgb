@@ -1,3 +1,4 @@
+using Aureole.Core.Audio;
 using Aureole.Core.Devices;
 using Aureole.Core.Effects;
 
@@ -30,7 +31,8 @@ public sealed record Settings(
     bool StartMinimized = false,
     bool StartLightingOnLaunch = false,
     bool ResumeAfterSleep = false,
-    string Language = "")
+    string Language = "",
+    int BeatSensitivity = AudioAnalyzer.DefaultSensitivity)
 {
     public const int CurrentSchemaVersion = 3;
 

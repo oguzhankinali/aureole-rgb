@@ -20,6 +20,8 @@ internal static class EnglishTexts
         ["speed"] = "Speed",
         ["brightness"] = "Brightness",
         ["reverse"] = "Reverse motion",
+        ["beatSensitivity"] = "Beat sensitivity",
+        ["beatSensitivity.hint"] = "Higher reacts to softer bass hits; lower only to strong ones.",
         ["meteors"] = "Meteor repeats",
         ["palette.title"] = "PALETTE",
         ["palette.hint"] = "Recolors every effect. Static and Breathing keep the primary color. Picking a primary/secondary color on the Colors tab switches to those two colors instead.",

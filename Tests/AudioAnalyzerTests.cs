@@ -127,4 +127,29 @@ public class AudioAnalyzerTests
         Assert.True(AudioLevels.Demo(10.01).Beat > 0.9);
         Assert.True(AudioLevels.Demo(10.4).Beat < 0.1);
     }
+
+    [Fact]
+    public void HigherSensitivityCatchesSofterKicks()
+    {
+        // A steady bass line with strong and soft kicks alternating every 0.5 s.
+        static double Kicks(double t)
+        {
+            double since = t % 0.5;
+            double amplitude = t % 1.0 < 0.5 ? 0.8 : 0.12;
+            return Sine(t, 60, 0.25) + Sine(t, 60, amplitude) * Math.Exp(-since / 0.05);
+        }
+
+        int Beats(int sensitivity) => Feed(new AudioAnalyzer(SampleRate) { Sensitivity = sensitivity }, Kicks, 0, 12).BeatCount;
+
+        Assert.True(Beats(10) > Beats(1), $"high {Beats(10)} vs low {Beats(1)}");
+    }
+
+    [Theory]
+    [InlineData(-5, AudioAnalyzer.MinSensitivity)]
+    [InlineData(5, 5)]
+    [InlineData(99, AudioAnalyzer.MaxSensitivity)]
+    public void SensitivityIsClamped(int value, int expected)
+    {
+        Assert.Equal(expected, new AudioAnalyzer(SampleRate) { Sensitivity = value }.Sensitivity);
+    }
 }

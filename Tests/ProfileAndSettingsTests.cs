@@ -103,6 +103,18 @@ public class ProfileAndSettingsTests
         else Assert.Throws<ArgumentException>(() => SettingsValidator.Validate(settings, Device));
     }
 
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(1, true)]
+    [InlineData(10, true)]
+    [InlineData(11, false)]
+    public void BeatSensitivityMustBeInRange(int value, bool valid)
+    {
+        var settings = new Settings(BeatSensitivity: value);
+        if (valid) SettingsValidator.Validate(settings, Device);
+        else Assert.Throws<ArgumentException>(() => SettingsValidator.Validate(settings, Device));
+    }
+
     [Fact]
     public void DetectedDeviceIsSupportedOnlyWhenAProfileExists()
     {
