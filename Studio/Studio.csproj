@@ -7,7 +7,7 @@
     <PlatformTarget>x64</PlatformTarget>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <AssemblyName>Aureole</AssemblyName>
+    <AssemblyName>Aureole</AssemblyName><Version>0.1.0</Version>
     <RootNamespace>Aureole.Studio</RootNamespace>
     <ApplicationIcon>Assets\aureole.ico</ApplicationIcon>
   </PropertyGroup>
