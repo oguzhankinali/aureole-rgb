@@ -64,8 +64,14 @@ public partial class MainWindow : Window
         tray.Text = viewModel.IsRunning ? text["tray.on"] : "Aureole";
     }
 
+    /// <summary>The previews only animate while they can be seen: window shown, not minimized, Effects tab open.</summary>
     private void UpdateGalleryActivity() =>
-        viewModel.Gallery.IsActive = IsVisible && WindowState != WindowState.Minimized;
+        viewModel.Gallery.IsActive = IsVisible && WindowState != WindowState.Minimized && Tabs.SelectedIndex == 0;
+
+    private void OnTabChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (e.OriginalSource == Tabs) UpdateGalleryActivity();
+    }
 
     /// <summary>Hides to the tray when asked to; otherwise delays closing until lighting is handed back.</summary>
     private async void OnClosing(object? sender, CancelEventArgs e)

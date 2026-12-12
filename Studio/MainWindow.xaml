@@ -223,7 +223,7 @@
             </Border>
         </StackPanel>
 
-        <TabControl Margin="28,0,28,12">
+        <TabControl x:Name="Tabs" Margin="28,0,28,12" SelectionChanged="OnTabChanged">
             <!-- Effects -->
             <TabItem Header="{loc:T tab.effects}">
                 <Grid>

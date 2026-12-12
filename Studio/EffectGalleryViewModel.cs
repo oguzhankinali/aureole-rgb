@@ -75,7 +75,7 @@ public sealed class EffectGroup : INotifyPropertyChanged
 /// </summary>
 public sealed class EffectGalleryViewModel
 {
-    private const int PreviewFps = 30;
+    private const int PreviewFps = 20;
     private const int ScreenChannelBudget = 765; // Show true colors on screen instead of the device's power-limited values.
 
     private readonly Func<Settings> settings;
@@ -111,11 +111,15 @@ public sealed class EffectGalleryViewModel
 
     public ICommand Select { get; }
 
-    /// <summary>Stops the animation while the window is minimized.</summary>
+    /// <summary>Stops the animation while the previews cannot be seen.</summary>
     public bool IsActive
     {
         get => timer.IsEnabled;
-        set => timer.IsEnabled = value;
+        set
+        {
+            if (value && !timer.IsEnabled) RenderAll();
+            timer.IsEnabled = value;
+        }
     }
 
     public void MarkSelected(Effect selected)
