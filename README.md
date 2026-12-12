@@ -1,5 +1,7 @@
 # Aureole — unofficial RGB lighting controller for BIOSTAR boards
 
+[![CI](https://github.com/oguzhankinali/aureole-rgb/actions/workflows/build.yml/badge.svg)](https://github.com/oguzhankinali/aureole-rgb/actions/workflows/build.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Aureole** is a Windows app that drives the onboard ARGB lighting of **BIOSTAR** motherboards from your PC: 32 effects, color palettes, music sync, and a tray icon, without the vendor's utility running in the background.
 
 > **Unofficial project.** It is not made, endorsed or supported by BIOSTAR or ENE. BIOSTAR, Vivid LED DJ and ENE are trademarks of their owners. No vendor software, driver, firmware, logo or decompiled code is part of this repository.
