@@ -2,12 +2,12 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using System.Windows.Media;
-using Biostar.Core.Colors;
-using Biostar.Core.Configuration;
-using Biostar.Core.Effects;
-using Biostar.Studio.Localization;
+using Aureole.Core.Colors;
+using Aureole.Core.Configuration;
+using Aureole.Core.Effects;
+using Aureole.Studio.Localization;
 
-namespace Biostar.Studio;
+namespace Aureole.Studio;
 
 public sealed class PaletteOption : INotifyPropertyChanged
 {

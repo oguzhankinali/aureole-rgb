@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 
-namespace Biostar.Studio.Localization;
+namespace Aureole.Studio.Localization;
 
 /// <summary>
 /// Looks up interface text for the current language. English is the fallback, so a missing

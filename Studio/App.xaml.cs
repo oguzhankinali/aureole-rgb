@@ -1,12 +1,12 @@
 using System.Windows;
 
-namespace Biostar.Studio;
+namespace Aureole.Studio;
 
 public partial class App : Application
 {
     private const string MinimizedArgument = "--minimized";
-    private const string InstanceName = @"Local\BiostarRgbStudio_App";
-    private const string ShowEventName = @"Local\BiostarRgbStudio_Show";
+    private const string InstanceName = @"Local\Aureole_App";
+    private const string ShowEventName = @"Local\Aureole_Show";
 
     private Mutex? instanceMutex;
     private EventWaitHandle? showEvent;

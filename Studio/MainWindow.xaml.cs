@@ -1,8 +1,8 @@
 using System.ComponentModel;
 using System.Windows;
-using Biostar.Studio.Localization;
+using Aureole.Studio.Localization;
 
-namespace Biostar.Studio;
+namespace Aureole.Studio;
 
 public partial class MainWindow : Window
 {
@@ -60,7 +60,7 @@ public partial class MainWindow : Window
     {
         var text = Localizer.Instance;
         tray.SetMenuTexts(text["tray.open"], text["tray.start"], text["tray.stop"], text["tray.exit"]);
-        tray.Text = viewModel.IsRunning ? text["tray.on"] : "BIOSTAR RGB Studio";
+        tray.Text = viewModel.IsRunning ? text["tray.on"] : "Aureole";
     }
 
     private void UpdateGalleryActivity() =>
@@ -85,7 +85,7 @@ public partial class MainWindow : Window
         {
             MessageBox.Show(
                 "The hardware operation did not finish. Lighting restoration is NOT confirmed. Check your lights and use Recovery after closing if needed.",
-                "BIOSTAR RGB Studio", MessageBoxButton.OK, MessageBoxImage.Warning);
+                "Aureole", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
         tray.Dispose();

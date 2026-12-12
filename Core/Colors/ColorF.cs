@@ -1,4 +1,4 @@
-namespace Biostar.Core.Colors;
+namespace Aureole.Core.Colors;
 
 /// <summary>Floating point color with channels in the 0..1 range, used while rendering effects.</summary>
 public readonly record struct ColorF(double R, double G, double B)

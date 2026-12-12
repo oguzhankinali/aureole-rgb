@@ -1,7 +1,7 @@
-using Biostar.Core.Configuration;
-using Biostar.Core.Effects;
+using Aureole.Core.Configuration;
+using Aureole.Core.Effects;
 
-namespace Biostar.Core.Rendering;
+namespace Aureole.Core.Rendering;
 
 /// <summary>
 /// Integrates the animation phase over real elapsed time. Speed or direction changes take effect

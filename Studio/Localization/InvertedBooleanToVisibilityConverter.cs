@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
 
-namespace Biostar.Studio.Localization;
+namespace Aureole.Studio.Localization;
 
 /// <summary>Visible when the bound value is false.</summary>
 public sealed class InvertedBooleanToVisibilityConverter : IValueConverter

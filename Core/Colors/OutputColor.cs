@@ -1,4 +1,4 @@
-namespace Biostar.Core.Colors;
+namespace Aureole.Core.Colors;
 
 /// <summary>
 /// Converts rendered colors to device bytes. The channel budget is a numerical per-lamp

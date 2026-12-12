@@ -1,8 +1,8 @@
 using System.ComponentModel;
-using Biostar.Core.Devices;
-using Biostar.Studio.Localization;
+using Aureole.Core.Devices;
+using Aureole.Studio.Localization;
 
-namespace Biostar.Studio;
+namespace Aureole.Studio;
 
 /// <summary>One line in the detected-devices list.</summary>
 public sealed class DeviceRow(DetectedDevice device) : INotifyPropertyChanged

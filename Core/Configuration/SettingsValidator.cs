@@ -1,8 +1,8 @@
-using Biostar.Core.Colors;
-using Biostar.Core.Devices;
-using Biostar.Core.Effects;
+using Aureole.Core.Colors;
+using Aureole.Core.Devices;
+using Aureole.Core.Effects;
 
-namespace Biostar.Core.Configuration;
+namespace Aureole.Core.Configuration;
 
 public static class SettingsValidator
 {

@@ -1,6 +1,6 @@
 using Microsoft.Win32;
 
-namespace Biostar.Infrastructure;
+namespace Aureole.Infrastructure;
 
 /// <summary>
 /// Starts the app when the current user signs in, using the per-user Run key. Needs no administrator

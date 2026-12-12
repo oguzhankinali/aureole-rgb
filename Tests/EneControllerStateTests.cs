@@ -1,7 +1,7 @@
-using Biostar.Core.Devices;
+using Aureole.Core.Devices;
 using Xunit;
 
-namespace Biostar.Tests;
+namespace Aureole.Tests;
 
 public class EneControllerStateTests
 {

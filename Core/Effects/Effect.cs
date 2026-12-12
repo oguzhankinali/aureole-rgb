@@ -1,4 +1,4 @@
-namespace Biostar.Core.Effects;
+namespace Aureole.Core.Effects;
 
 /// <summary>Effect identifiers. Numeric values are persisted in settings files; never renumber, only append.</summary>
 public enum Effect

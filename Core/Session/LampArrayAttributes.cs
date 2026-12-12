@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
-using Biostar.Core.Devices;
+using Aureole.Core.Devices;
 
-namespace Biostar.Core.Session;
+namespace Aureole.Core.Session;
 
 /// <summary>Parsed LampArray attributes report (lamp count and minimum update interval).</summary>
 public readonly record struct LampArrayAttributes(int LampCount, uint MinUpdateIntervalUs)

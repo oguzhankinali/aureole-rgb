@@ -1,4 +1,4 @@
-namespace Biostar.Core.Audio;
+namespace Aureole.Core.Audio;
 
 /// <summary>
 /// Turns a stream of mono samples into <see cref="AudioLevels"/>: FFT band energies with automatic

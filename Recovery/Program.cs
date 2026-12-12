@@ -1,6 +1,6 @@
-using Biostar.Core.Devices;
-using Biostar.Core.Session;
-using Biostar.Infrastructure;
+using Aureole.Core.Devices;
+using Aureole.Core.Session;
+using Aureole.Infrastructure;
 
 // Hands lighting back to the controller after an interrupted Studio session.
 var profile = KnownDevices.BiostarB850MT2EDJ;

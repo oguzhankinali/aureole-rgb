@@ -1,6 +1,6 @@
-using Biostar.Core.Colors;
+using Aureole.Core.Colors;
 
-namespace Biostar.Core.Effects;
+namespace Aureole.Core.Effects;
 
 // Effects driven by the music levels in EffectOptions.Audio. Positions: 0 is the top of the ring,
 // 0.5 the bottom, so "height" below means 0 at the bottom and 1 at the top.

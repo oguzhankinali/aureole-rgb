@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using Biostar.Core.Session;
+using Aureole.Core.Session;
 using Microsoft.Win32.SafeHandles;
 
-namespace Biostar.Infrastructure;
+namespace Aureole.Infrastructure;
 
 /// <summary>
 /// Frame clock with sub-millisecond precision. Uses a Windows high-resolution waitable timer for

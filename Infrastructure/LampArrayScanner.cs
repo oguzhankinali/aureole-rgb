@@ -1,7 +1,7 @@
-using Biostar.Core.Devices;
+using Aureole.Core.Devices;
 using HidSharp;
 
-namespace Biostar.Infrastructure;
+namespace Aureole.Infrastructure;
 
 /// <summary>
 /// Lists devices that describe themselves as HID LampArray (usage page 0x59, usage 0x01). Read-only:

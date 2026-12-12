@@ -1,4 +1,4 @@
-namespace Biostar.Core.Devices;
+namespace Aureole.Core.Devices;
 
 /// <summary>Layout identifiers. Numeric values are persisted in settings files; do not renumber.</summary>
 public enum LayoutKind

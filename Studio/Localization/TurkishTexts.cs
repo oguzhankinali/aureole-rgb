@@ -1,4 +1,4 @@
-namespace Biostar.Studio.Localization;
+namespace Aureole.Studio.Localization;
 
 /// <summary>Turkish interface text, keyed by short identifiers.</summary>
 internal static class TurkishTexts
@@ -49,10 +49,10 @@ internal static class TurkishTexts
         ["devices.rescan"] = "Yeniden tara",
         ["app.language"] = "Dil",
         ["app.hint"] = "Bilgisayar uykuya geçmeden veya oturum kapanmadan önce ışıklar her zaman kontrolcüye geri verilir. Değişiklikler otomatik kaydedilir.",
-        ["app.closeToTray"] = "Pencereyi kapatınca Studio tepside çalışmaya devam etsin",
-        ["app.startWithWindows"] = "Studio'yu Windows ile başlat (kullanıcı başına, yönetici izni gerekmez)",
+        ["app.closeToTray"] = "Pencereyi kapatınca uygulama tepside çalışmaya devam etsin",
+        ["app.startWithWindows"] = "Windows ile birlikte başlat (kullanıcı başına, yönetici izni gerekmez)",
         ["app.startMinimized"] = "Tepsiye küçültülmüş başlat",
-        ["app.startLighting"] = "Studio açılınca ışıkları başlat (iznin yerine geçer)",
+        ["app.startLighting"] = "Uygulama açılınca ışıkları başlat (iznin yerine geçer)",
         ["app.resume"] = "Bilgisayar uykudan uyanınca ışıkları sürdür",
         ["category.Solid"] = "TEK RENK",
         ["category.Wave"] = "DALGA",
@@ -63,7 +63,7 @@ internal static class TurkishTexts
         ["tray.start"] = "Işıkları başlat",
         ["tray.stop"] = "Durdur / ışıkları geri ver",
         ["tray.exit"] = "Çıkış",
-        ["tray.on"] = "BIOSTAR RGB Studio — ışıklar açık",
+        ["tray.on"] = "Aureole — ışıklar açık",
         ["audio.listening"] = "♪ {0} dinleniyor — yalnızca ses seviyesi okunur, hiçbir şey kaydedilmez.",
         ["audio.none"] = "♪ Ses çıkışı bulunamadı; önizlemeler demo ritim kullanır.",
         ["profile.format"] = "{0} • {1} × {2} HID paketi • {3} FPS hedefi",

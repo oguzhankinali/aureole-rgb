@@ -1,4 +1,4 @@
-namespace Biostar.Core.Devices;
+namespace Aureole.Core.Devices;
 
 /// <summary>
 /// Summary of the ENE 6K7732 mode and color registers, e.g. "E021=02 E051=01 E6F2=00 RGB=FF0700".

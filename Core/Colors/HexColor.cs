@@ -1,4 +1,4 @@
-namespace Biostar.Core.Colors;
+namespace Aureole.Core.Colors;
 
 public static class HexColor
 {

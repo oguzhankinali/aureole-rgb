@@ -1,11 +1,11 @@
 using System.Text.Json;
-using Biostar.Core.Configuration;
-using Biostar.Core.Devices;
-using Biostar.Core.Effects;
-using Biostar.Core.Session;
+using Aureole.Core.Configuration;
+using Aureole.Core.Devices;
+using Aureole.Core.Effects;
+using Aureole.Core.Session;
 using Xunit;
 
-namespace Biostar.Tests;
+namespace Aureole.Tests;
 
 public class ProfileAndSettingsTests
 {

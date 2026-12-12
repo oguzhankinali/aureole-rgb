@@ -1,9 +1,9 @@
-<Window x:Class="Biostar.Studio.MainWindow"
+<Window x:Class="Aureole.Studio.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:controls="clr-namespace:Biostar.Studio.Controls"
-        xmlns:loc="clr-namespace:Biostar.Studio.Localization"
-        Title="BIOSTAR RGB Studio"
+        xmlns:controls="clr-namespace:Aureole.Studio.Controls"
+        xmlns:loc="clr-namespace:Aureole.Studio.Localization"
+        Title="Aureole"
         Width="1000" Height="920" MinWidth="650" MinHeight="500"
         Background="#141820" Foreground="#E9EDF5" FontFamily="Segoe UI"
         WindowStartupLocation="CenterScreen">
@@ -195,7 +195,7 @@
 
         <StackPanel DockPanel.Dock="Top" Margin="28,22,28,0">
             <TextBlock FontSize="11" Foreground="#73C8E8" Text="{Binding DeviceTitle}"/>
-            <TextBlock FontSize="30" FontWeight="SemiBold" Text="RGB Studio" Margin="0,4,0,2"/>
+            <TextBlock FontSize="30" FontWeight="SemiBold" Text="Aureole" Margin="0,4,0,2"/>
             <TextBlock Foreground="{StaticResource MutedTextBrush}" Text="{Binding ProfileDescription}" Margin="0,0,0,14"/>
 
             <!-- Live preview of the frames sent to the controller -->

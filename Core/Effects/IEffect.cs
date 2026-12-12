@@ -1,7 +1,7 @@
-using Biostar.Core.Audio;
-using Biostar.Core.Colors;
+using Aureole.Core.Audio;
+using Aureole.Core.Colors;
 
-namespace Biostar.Core.Effects;
+namespace Aureole.Core.Effects;
 
 /// <summary>Color and intensity (0..1) of one slot before brightness and the channel budget are applied.</summary>
 public readonly record struct EffectSample(ColorF Color, double Intensity);

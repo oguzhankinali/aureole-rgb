@@ -1,11 +1,11 @@
 using System.Security.Cryptography;
-using Biostar.Core.Configuration;
-using Biostar.Core.Devices;
-using Biostar.Core.Effects;
-using Biostar.Core.Session;
+using Aureole.Core.Configuration;
+using Aureole.Core.Devices;
+using Aureole.Core.Effects;
+using Aureole.Core.Session;
 using Xunit;
 
-namespace Biostar.Tests;
+namespace Aureole.Tests;
 
 // Locks the exact HID report stream (bytes and pacing) produced by v1.3 so that
 // refactoring cannot silently change what is sent to the controller.

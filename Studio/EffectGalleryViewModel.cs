@@ -3,15 +3,15 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using System.Windows.Threading;
-using Biostar.Core.Audio;
-using Biostar.Core.Colors;
-using Biostar.Core.Configuration;
-using Biostar.Core.Devices;
-using Biostar.Core.Effects;
-using Biostar.Core.Rendering;
-using Biostar.Studio.Localization;
+using Aureole.Core.Audio;
+using Aureole.Core.Colors;
+using Aureole.Core.Configuration;
+using Aureole.Core.Devices;
+using Aureole.Core.Effects;
+using Aureole.Core.Rendering;
+using Aureole.Studio.Localization;
 
-namespace Biostar.Studio;
+namespace Aureole.Studio;
 
 public sealed class EffectCard : INotifyPropertyChanged
 {

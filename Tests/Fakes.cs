@@ -1,7 +1,7 @@
-using Biostar.Core.Devices;
-using Biostar.Core.Session;
+using Aureole.Core.Devices;
+using Aureole.Core.Session;
 
-namespace Biostar.Tests;
+namespace Aureole.Tests;
 
 /// <summary>Deterministic clock: waiting simply jumps time forward.</summary>
 internal sealed class FakeClock(CancellationToken token, double limitMs = 10_000) : IFrameClock

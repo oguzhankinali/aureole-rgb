@@ -1,8 +1,8 @@
 using System.Buffers.Binary;
-using Biostar.Core.Colors;
-using Biostar.Core.Devices;
+using Aureole.Core.Colors;
+using Aureole.Core.Devices;
 
-namespace Biostar.Core.Session;
+namespace Aureole.Core.Session;
 
 /// <summary>
 /// Builds HID LampArray feature reports. Every packet is validated (lamp IDs, color budget)

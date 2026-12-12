@@ -1,9 +1,9 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-using Biostar.Core.Devices;
+using Aureole.Core.Devices;
 using Microsoft.Win32.SafeHandles;
 
-namespace Biostar.Infrastructure;
+namespace Aureole.Infrastructure;
 
 /// <summary>
 /// Read-only access to the ENE 6K7732 register space over its WinUSB interface (MI_00).

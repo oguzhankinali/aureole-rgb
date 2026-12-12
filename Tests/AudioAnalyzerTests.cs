@@ -1,7 +1,7 @@
-using Biostar.Core.Audio;
+using Aureole.Core.Audio;
 using Xunit;
 
-namespace Biostar.Tests;
+namespace Aureole.Tests;
 
 public class AudioAnalyzerTests
 {

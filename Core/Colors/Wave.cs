@@ -1,4 +1,4 @@
-namespace Biostar.Core.Colors;
+namespace Aureole.Core.Colors;
 
 /// <summary>Small math helpers for periodic (0..1 wrapping) animation coordinates.</summary>
 public static class Wave

@@ -1,6 +1,6 @@
-# RGB Studio — unofficial lighting controller for BIOSTAR boards
+# Aureole — unofficial RGB lighting controller for BIOSTAR boards
 
-A Windows app that drives the onboard ARGB lighting of **BIOSTAR** motherboards from your PC: 32 effects, color palettes, music sync, and a tray icon, without the vendor's utility running in the background.
+**Aureole** is a Windows app that drives the onboard ARGB lighting of **BIOSTAR** motherboards from your PC: 32 effects, color palettes, music sync, and a tray icon, without the vendor's utility running in the background.
 
 > **Unofficial project.** It is not made, endorsed or supported by BIOSTAR or ENE. BIOSTAR, Vivid LED DJ and ENE are trademarks of their owners. No vendor software, driver, firmware, logo or decompiled code is part of this repository.
 
@@ -42,7 +42,7 @@ dotnet test Tests/Tests.csproj
 dotnet run --project Studio/Studio.csproj
 ```
 
-Tick the authorization box and press **Start lighting**. Studio never takes control of the lights on its own unless you enable "Start lighting when Studio opens".
+Tick the authorization box and press **Start lighting**. Aureole never takes control of the lights on its own unless you enable "Start lighting when Aureole opens".
 
 ## Safety
 
@@ -66,7 +66,7 @@ If you notice unusual heat or smell from your PC, power it off and unplug it. Th
 
 ## Privacy
 
-No network access, no telemetry, no account. Settings and logs are stored in `%LOCALAPPDATA%\BiostarRgbStudioV13`. Logs contain device state and frame timing, never audio.
+No network access, no telemetry, no account. Settings and logs are stored in `%LOCALAPPDATA%\Aureole`. Logs contain device state and frame timing, never audio.
 
 ## Project layout
 

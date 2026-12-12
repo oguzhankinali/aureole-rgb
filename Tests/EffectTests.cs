@@ -1,8 +1,8 @@
-using Biostar.Core.Colors;
-using Biostar.Core.Effects;
+using Aureole.Core.Colors;
+using Aureole.Core.Effects;
 using Xunit;
 
-namespace Biostar.Tests;
+namespace Aureole.Tests;
 
 public class EffectTests
 {
@@ -11,7 +11,7 @@ public class EffectTests
 
     private static readonly EffectOptions DefaultOptions = new(new ColorF(1, 0, 0), new ColorF(0, 0, 1), false, 2, false);
     private static readonly EffectOptions CustomOptions = new(new ColorF(1, 0.5, 0), new ColorF(0, 1, 1), true, 1, true);
-    private static readonly EffectOptions MusicOptions = DefaultOptions with { Audio = Biostar.Core.Audio.AudioLevels.Demo(3.1) };
+    private static readonly EffectOptions MusicOptions = DefaultOptions with { Audio = Aureole.Core.Audio.AudioLevels.Demo(3.1) };
     private static readonly EffectOptions PaletteOptions = DefaultOptions with { Palette = PaletteLibrary.BuiltIn.Single(p => p.Name == "Pastel").Colors };
 
     public static TheoryData<Effect> AllEffects() => new(Enum.GetValues<Effect>());
@@ -32,7 +32,7 @@ public class EffectTests
     public void SamplesAreFiniteAndInRange(Effect id)
     {
         var effect = EffectCatalog.Get(id);
-        foreach (var options in new[] { DefaultOptions, CustomOptions, PaletteOptions, MusicOptions, MusicOptions with { Audio = Biostar.Core.Audio.AudioLevels.Silence } })
+        foreach (var options in new[] { DefaultOptions, CustomOptions, PaletteOptions, MusicOptions, MusicOptions with { Audio = Aureole.Core.Audio.AudioLevels.Silence } })
         foreach (double phase in Phases())
         for (int slot = 0; slot < 24; slot++)
         {

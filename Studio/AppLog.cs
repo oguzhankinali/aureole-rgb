@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace Biostar.Studio;
+namespace Aureole.Studio;
 
 /// <summary>Plain-text logs under %LOCALAPPDATA%. Logging failures are ignored on purpose.</summary>
 internal sealed class AppLog(string directory)

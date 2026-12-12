@@ -1,4 +1,4 @@
-namespace Biostar.Core.Devices;
+namespace Aureole.Core.Devices;
 
 /// <summary>Device profiles verified on real hardware.</summary>
 public static class KnownDevices

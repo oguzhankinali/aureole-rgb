@@ -1,7 +1,7 @@
-using Biostar.Core.Colors;
-using Biostar.Core.Configuration;
+using Aureole.Core.Colors;
+using Aureole.Core.Configuration;
 
-namespace Biostar.Core.Effects;
+namespace Aureole.Core.Effects;
 
 public sealed record NamedPalette(string Name, ColorF[] Colors);
 

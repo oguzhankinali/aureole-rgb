@@ -1,7 +1,7 @@
-using Biostar.Core.Colors;
-using Biostar.Core.Configuration;
+using Aureole.Core.Colors;
+using Aureole.Core.Configuration;
 
-namespace Biostar.Core.Session;
+namespace Aureole.Core.Session;
 
 /// <summary>Collects frame pacing numbers and turns them into a preview about twice per second.</summary>
 internal sealed class FrameStatistics(double startMs)

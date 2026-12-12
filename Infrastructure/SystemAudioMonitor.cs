@@ -1,10 +1,10 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using Biostar.Core.Audio;
+using Aureole.Core.Audio;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 
-namespace Biostar.Infrastructure;
+namespace Aureole.Infrastructure;
 
 /// <summary>
 /// Listens to what Windows is playing (WASAPI loopback on the default output device) and keeps

@@ -1,6 +1,6 @@
-using Biostar.Core.Colors;
+using Aureole.Core.Colors;
 
-namespace Biostar.Core.Effects;
+namespace Aureole.Core.Effects;
 
 /// <summary>Built-in palettes and the shared rules for replacing them with the user's custom colors.</summary>
 public static class Palettes

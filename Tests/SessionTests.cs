@@ -1,13 +1,13 @@
 using System.Buffers.Binary;
-using Biostar.Core.Colors;
-using Biostar.Core.Configuration;
-using Biostar.Core.Devices;
-using Biostar.Core.Effects;
-using Biostar.Core.Rendering;
-using Biostar.Core.Session;
+using Aureole.Core.Colors;
+using Aureole.Core.Configuration;
+using Aureole.Core.Devices;
+using Aureole.Core.Effects;
+using Aureole.Core.Rendering;
+using Aureole.Core.Session;
 using Xunit;
 
-namespace Biostar.Tests;
+namespace Aureole.Tests;
 
 public class SessionTests
 {
@@ -227,7 +227,7 @@ public class SessionTests
         controller.AfterSend = p => { if (p[0] == 4 && p[2] == 1) stop.Cancel(); };
 
         new SessionEngine(Device, _ => { }).Run(controller, controller, clock, () => new Settings(effect), stop.Token, _ => { }, _ => { },
-            () => { reads++; return Biostar.Core.Audio.AudioLevels.Demo(0); });
+            () => { reads++; return Aureole.Core.Audio.AudioLevels.Demo(0); });
 
         Assert.Equal(expectRead, reads > 0);
         if (expectRead)

@@ -1,6 +1,6 @@
-using Biostar.Core.Devices;
+using Aureole.Core.Devices;
 
-namespace Biostar.Infrastructure;
+namespace Aureole.Infrastructure;
 
 /// <summary>Per-device named mutex so that Studio and Recovery never drive the same controller at once.</summary>
 public sealed class DeviceLock : IDisposable
@@ -12,7 +12,7 @@ public sealed class DeviceLock : IDisposable
     /// <summary>Returns null when another process already holds the lock.</summary>
     public static DeviceLock? TryAcquire(DeviceProfile profile)
     {
-        var mutex = new Mutex(false, $"Local\\BiostarRgbStudio_{profile.VendorId:X4}_{profile.ProductId:X4}");
+        var mutex = new Mutex(false, $"Local\\Aureole_{profile.VendorId:X4}_{profile.ProductId:X4}");
         bool owned;
         try
         {

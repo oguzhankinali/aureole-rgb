@@ -1,4 +1,4 @@
-namespace Biostar.Core.Audio;
+namespace Aureole.Core.Audio;
 
 /// <summary>In-place iterative radix-2 FFT. Small and dependency-free; the analyzer only needs magnitudes.</summary>
 public static class Fft

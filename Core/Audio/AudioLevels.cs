@@ -1,4 +1,4 @@
-namespace Biostar.Core.Audio;
+namespace Aureole.Core.Audio;
 
 /// <summary>
 /// Snapshot of what is currently playing, normalized for lighting. All levels are 0..1.

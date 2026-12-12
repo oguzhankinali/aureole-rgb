@@ -1,16 +1,17 @@
 using System.IO;
 using System.Text.Json;
-using Biostar.Core.Configuration;
-using Biostar.Core.Devices;
+using Aureole.Core.Configuration;
+using Aureole.Core.Devices;
 
-namespace Biostar.Studio;
+namespace Aureole.Studio;
 
-/// <summary>Loads and saves settings.json, importing v1.2 settings on first run.</summary>
+/// <summary>Loads and saves settings.json. On first run it imports settings from the app's earlier names (v1.3, then v1.2).</summary>
 internal sealed class SettingsStore(DeviceProfile profile, string directory)
 {
     private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
 
     private string FilePath => Path.Combine(directory, "settings.json");
+    private string V13FilePath => Path.Combine(Path.GetDirectoryName(directory)!, "BiostarRgbStudioV13", "settings.json");
     private string V12FilePath => Path.Combine(Path.GetDirectoryName(directory)!, "BiostarRgbStudioV12", "settings.json");
 
     /// <summary>Returns the stored settings (or defaults) and an optional status message as a text key plus detail.</summary>
@@ -23,6 +24,13 @@ internal sealed class SettingsStore(DeviceProfile profile, string directory)
                 var settings = Read(FilePath);
                 SettingsValidator.Validate(settings, profile);
                 return (settings, null, null);
+            }
+
+            if (File.Exists(V13FilePath))
+            {
+                var imported = Read(V13FilePath);
+                SettingsValidator.Validate(imported, profile);
+                return (imported, null, null);
             }
 
             if (File.Exists(V12FilePath))

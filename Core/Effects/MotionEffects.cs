@@ -1,6 +1,6 @@
-using Biostar.Core.Colors;
+using Aureole.Core.Colors;
 
-namespace Biostar.Core.Effects;
+namespace Aureole.Core.Effects;
 
 // Effects built from shapes that travel around the ring.
 

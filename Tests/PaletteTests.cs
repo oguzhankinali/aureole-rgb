@@ -1,11 +1,11 @@
 using System.Text.Json;
-using Biostar.Core.Colors;
-using Biostar.Core.Configuration;
-using Biostar.Core.Devices;
-using Biostar.Core.Effects;
+using Aureole.Core.Colors;
+using Aureole.Core.Configuration;
+using Aureole.Core.Devices;
+using Aureole.Core.Effects;
 using Xunit;
 
-namespace Biostar.Tests;
+namespace Aureole.Tests;
 
 public class PaletteTests
 {
@@ -84,7 +84,7 @@ public class PaletteTests
     [Fact]
     public void PaletteChangesRenderedFrame()
     {
-        var renderer = new Biostar.Core.Rendering.FrameRenderer(Device);
+        var renderer = new Aureole.Core.Rendering.FrameRenderer(Device);
         var plain = new Rgb[20];
         var themed = new Rgb[20];
         renderer.RenderSlots(plain, new Settings(Effect.Rainbow), 1);

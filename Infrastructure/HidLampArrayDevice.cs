@@ -1,8 +1,8 @@
-using Biostar.Core.Devices;
-using Biostar.Core.Session;
+using Aureole.Core.Devices;
+using Aureole.Core.Session;
 using HidSharp;
 
-namespace Biostar.Infrastructure;
+namespace Aureole.Infrastructure;
 
 /// <summary>A HID LampArray interface opened through the standard Windows HID driver.</summary>
 public sealed class HidLampArrayDevice : ILampArrayDevice, IDisposable

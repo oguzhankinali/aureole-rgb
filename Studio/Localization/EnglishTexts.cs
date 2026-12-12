@@ -1,4 +1,4 @@
-namespace Biostar.Studio.Localization;
+namespace Aureole.Studio.Localization;
 
 /// <summary>English interface text, keyed by short identifiers.</summary>
 internal static class EnglishTexts
@@ -49,10 +49,10 @@ internal static class EnglishTexts
         ["devices.rescan"] = "Scan again",
         ["app.language"] = "Language",
         ["app.hint"] = "Lighting is always handed back to the controller before the PC sleeps or signs out. Changes are saved automatically.",
-        ["app.closeToTray"] = "Closing the window keeps Studio running in the tray",
-        ["app.startWithWindows"] = "Start Studio with Windows (per-user, no administrator rights)",
+        ["app.closeToTray"] = "Closing the window keeps Aureole running in the tray",
+        ["app.startWithWindows"] = "Start Aureole with Windows (per-user, no administrator rights)",
         ["app.startMinimized"] = "Start minimized to the tray",
-        ["app.startLighting"] = "Start lighting when Studio opens (counts as your authorization)",
+        ["app.startLighting"] = "Start lighting when Aureole opens (counts as your authorization)",
         ["app.resume"] = "Resume lighting after the PC wakes from sleep",
         ["category.Solid"] = "SOLID",
         ["category.Wave"] = "WAVE",
@@ -63,7 +63,7 @@ internal static class EnglishTexts
         ["tray.start"] = "Start lighting",
         ["tray.stop"] = "Stop / restore lighting",
         ["tray.exit"] = "Exit",
-        ["tray.on"] = "BIOSTAR RGB Studio — lighting on",
+        ["tray.on"] = "Aureole — lighting on",
         ["audio.listening"] = "♪ Listening to {0} — levels only, nothing is recorded.",
         ["audio.none"] = "♪ No audio output found; previews use a demo beat.",
         ["profile.format"] = "{0} • {1} × {2} HID packets • {3} FPS target",

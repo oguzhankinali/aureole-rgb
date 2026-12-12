@@ -1,11 +1,11 @@
-using Biostar.Core.Audio;
-using Biostar.Core.Colors;
-using Biostar.Core.Configuration;
-using Biostar.Core.Devices;
-using Biostar.Core.Effects;
-using Biostar.Core.Rendering;
+using Aureole.Core.Audio;
+using Aureole.Core.Colors;
+using Aureole.Core.Configuration;
+using Aureole.Core.Devices;
+using Aureole.Core.Effects;
+using Aureole.Core.Rendering;
 
-namespace Biostar.Core.Session;
+namespace Aureole.Core.Session;
 
 /// <summary>
 /// Renders and transmits frames until cancelled.

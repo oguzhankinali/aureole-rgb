@@ -1,9 +1,9 @@
-using Biostar.Core.Audio;
-using Biostar.Core.Configuration;
-using Biostar.Core.Devices;
-using Biostar.Core.Session;
+using Aureole.Core.Audio;
+using Aureole.Core.Configuration;
+using Aureole.Core.Devices;
+using Aureole.Core.Session;
 
-namespace Biostar.Infrastructure;
+namespace Aureole.Infrastructure;
 
 /// <summary>Runs a <see cref="SessionEngine"/> against real hardware. Blocks until the session ends.</summary>
 public sealed class LightingSession(DeviceProfile profile, Action<string> log, Func<AudioLevels>? audio = null) : ILightingSession

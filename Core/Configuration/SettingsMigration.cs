@@ -1,6 +1,6 @@
-using Biostar.Core.Devices;
+using Aureole.Core.Devices;
 
-namespace Biostar.Core.Configuration;
+namespace Aureole.Core.Configuration;
 
 public static class SettingsMigration
 {

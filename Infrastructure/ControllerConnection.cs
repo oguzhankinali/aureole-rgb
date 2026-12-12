@@ -1,7 +1,7 @@
-using Biostar.Core.Devices;
-using Biostar.Core.Session;
+using Aureole.Core.Devices;
+using Aureole.Core.Session;
 
-namespace Biostar.Infrastructure;
+namespace Aureole.Infrastructure;
 
 /// <summary>
 /// Everything needed to talk to one controller: the LampArray device and the matching state guard.

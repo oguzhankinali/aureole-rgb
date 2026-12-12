@@ -1,7 +1,7 @@
-using Biostar.Core.Devices;
-using Biostar.Core.Effects;
+using Aureole.Core.Devices;
+using Aureole.Core.Effects;
 
-namespace Biostar.Core.Configuration;
+namespace Aureole.Core.Configuration;
 
 /// <summary>
 /// User settings. This record is serialized to settings.json, so property names and defaults are

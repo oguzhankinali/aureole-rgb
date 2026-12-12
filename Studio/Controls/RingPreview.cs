@@ -1,8 +1,8 @@
 using System.Windows;
 using System.Windows.Media;
-using Biostar.Core.Colors;
+using Aureole.Core.Colors;
 
-namespace Biostar.Studio.Controls;
+namespace Aureole.Studio.Controls;
 
 /// <summary>Draws slot colors as dots on a ring, clockwise from the top, like a case fan seen from the front.</summary>
 public sealed class RingPreview : FrameworkElement

@@ -1,4 +1,4 @@
-namespace Biostar.Core.Devices;
+namespace Aureole.Core.Devices;
 
 /// <summary>A lighting device found on this PC, with or without a profile that Studio can drive.</summary>
 public sealed record DetectedDevice(int VendorId, int ProductId, string Name)

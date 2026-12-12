@@ -1,9 +1,9 @@
-using Biostar.Core.Colors;
-using Biostar.Core.Configuration;
-using Biostar.Core.Devices;
-using Biostar.Core.Effects;
+using Aureole.Core.Colors;
+using Aureole.Core.Configuration;
+using Aureole.Core.Devices;
+using Aureole.Core.Effects;
 
-namespace Biostar.Core.Session;
+namespace Aureole.Core.Session;
 
 /// <summary>Sends HID LampArray feature reports to a device.</summary>
 public interface ILampArrayDevice

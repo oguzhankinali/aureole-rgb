@@ -5,16 +5,16 @@ using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Biostar.Core.Configuration;
-using Biostar.Core.Devices;
-using Biostar.Core.Effects;
-using Biostar.Core.Session;
-using Biostar.Infrastructure;
-using Biostar.Studio.Localization;
+using Aureole.Core.Configuration;
+using Aureole.Core.Devices;
+using Aureole.Core.Effects;
+using Aureole.Core.Session;
+using Aureole.Infrastructure;
+using Aureole.Studio.Localization;
 using Microsoft.Win32;
-using HexColor = Biostar.Core.Colors.HexColor;
+using HexColor = Aureole.Core.Colors.HexColor;
 
-namespace Biostar.Studio;
+namespace Aureole.Studio;
 
 public sealed record ColorSwatch(string Hex, Brush Brush);
 
@@ -39,7 +39,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
 
     private readonly DispatcherTimer autoSave;
-    private readonly StartupRegistration startup = new("BiostarRgbStudio");
+    private readonly StartupRegistration startup = new("Aureole");
 
     private Settings settings;
     private CancellationTokenSource? stop;
@@ -55,7 +55,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public MainViewModel()
     {
-        string directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BiostarRgbStudioV13");
+        string directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Aureole");
         store = new SettingsStore(profile, directory);
         appLog = new AppLog(directory);
 

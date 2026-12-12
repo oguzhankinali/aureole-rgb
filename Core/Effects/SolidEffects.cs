@@ -1,6 +1,6 @@
-using Biostar.Core.Colors;
+using Aureole.Core.Colors;
 
-namespace Biostar.Core.Effects;
+namespace Aureole.Core.Effects;
 
 // Effects where all lamps share one color at any moment.
 

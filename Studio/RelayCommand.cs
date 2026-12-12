@@ -1,6 +1,6 @@
 using System.Windows.Input;
 
-namespace Biostar.Studio;
+namespace Aureole.Studio;
 
 internal sealed class RelayCommand(Action<object?> execute, Func<bool>? canExecute = null) : ICommand
 {

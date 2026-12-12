@@ -1,7 +1,7 @@
-using Biostar.Core.Devices;
-using Biostar.Core.Session;
+using Aureole.Core.Devices;
+using Aureole.Core.Session;
 
-namespace Biostar.Infrastructure;
+namespace Aureole.Infrastructure;
 
 /// <summary>Reads the ENE mode/color registers and applies the start rule from <see cref="EneControllerState"/>.</summary>
 public sealed class EneStateGuard(EneRegisterReader reader) : IDeviceStateGuard

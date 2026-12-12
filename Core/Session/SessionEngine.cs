@@ -1,8 +1,8 @@
-using Biostar.Core.Audio;
-using Biostar.Core.Configuration;
-using Biostar.Core.Devices;
+using Aureole.Core.Audio;
+using Aureole.Core.Configuration;
+using Aureole.Core.Devices;
 
-namespace Biostar.Core.Session;
+namespace Aureole.Core.Session;
 
 /// <summary>
 /// Owns one lighting session: checks the controller baseline, takes software control, runs the

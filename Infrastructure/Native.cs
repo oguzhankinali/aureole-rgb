@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
-namespace Biostar.Infrastructure;
+namespace Aureole.Infrastructure;
 
 internal static class Native
 {

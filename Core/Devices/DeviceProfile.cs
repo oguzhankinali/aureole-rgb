@@ -1,4 +1,4 @@
-namespace Biostar.Core.Devices;
+namespace Aureole.Core.Devices;
 
 /// <summary>How the controller's state can be inspected around a session.</summary>
 public enum ControllerFamily

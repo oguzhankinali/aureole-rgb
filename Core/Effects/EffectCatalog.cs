@@ -1,4 +1,4 @@
-namespace Biostar.Core.Effects;
+namespace Aureole.Core.Effects;
 
 /// <summary>Registry of all effects, in gallery order. Adding an effect means one class and one line here.</summary>
 public static class EffectCatalog

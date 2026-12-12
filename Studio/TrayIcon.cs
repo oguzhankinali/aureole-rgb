@@ -2,7 +2,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace Biostar.Studio;
+namespace Aureole.Studio;
 
 /// <summary>Notification-area icon with a small context menu. Owns no application logic.</summary>
 internal sealed class TrayIcon : IDisposable
@@ -24,7 +24,7 @@ internal sealed class TrayIcon : IDisposable
         menu.Items.Insert(1, new ToolStripSeparator());
         menu.Items.Insert(4, new ToolStripSeparator());
 
-        icon = new NotifyIcon { Icon = image, Text = "BIOSTAR RGB Studio", ContextMenuStrip = menu, Visible = true };
+        icon = new NotifyIcon { Icon = image, Text = "Aureole", ContextMenuStrip = menu, Visible = true };
         icon.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) open(); };
     }
 

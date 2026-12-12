@@ -1,6 +1,6 @@
-using Biostar.Core.Colors;
+using Aureole.Core.Colors;
 
-namespace Biostar.Core.Effects;
+namespace Aureole.Core.Effects;
 
 /// <summary>Deterministic pseudo-random helpers, so "random" effects stay pure functions of position and phase.</summary>
 public static class Noise
