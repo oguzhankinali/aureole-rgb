@@ -104,6 +104,17 @@ public class ProfileAndSettingsTests
     }
 
     [Fact]
+    public void DetectedDeviceIsSupportedOnlyWhenAProfileExists()
+    {
+        var board = new DetectedDevice(0x04FB, 0xA072, "BIOSTAR MSFT 6K7732");
+        var other = new DetectedDevice(0x1234, 0x5678, "Some lamp array");
+
+        Assert.Same(Device, board.Profile);
+        Assert.Null(other.Profile);
+        Assert.Equal("04FB:A072", board.UsbId);
+    }
+
+    [Fact]
     public void AttributesReportIsParsed()
     {
         var report = new byte[Device.Format.FeatureReportLength];

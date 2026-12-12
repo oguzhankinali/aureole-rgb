@@ -398,6 +398,19 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <Border Style="{StaticResource Panel}" Margin="0,14,12,14">
                         <StackPanel>
+                            <TextBlock FontWeight="SemiBold" Text="{loc:T devices.title}"/>
+                            <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="11" Margin="0,2,0,8" Text="{loc:T devices.hint}"/>
+                            <ItemsControl ItemsSource="{Binding Devices}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Margin="0,2" Text="{Binding Text}"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Foreground="{StaticResource MutedTextBrush}" Text="{loc:T devices.none}"
+                                       Visibility="{Binding NoDevices, Converter={StaticResource BoolToVis}}"/>
+                            <Button Content="{loc:T devices.rescan}" Command="{Binding ScanDevices}" HorizontalAlignment="Left" Margin="0,8,0,18"/>
+
                             <TextBlock Text="{loc:T app.language}"/>
                             <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" HorizontalAlignment="Left" MinWidth="160">
                                 <ComboBox.ItemTemplate>

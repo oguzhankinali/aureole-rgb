@@ -70,6 +70,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Swatches = SwatchColors.Select(CreateSwatch).ToArray();
         Start = new RelayCommand(StartSession, () => !Busy && Consent);
         Stop = new RelayCommand(() => stop?.Cancel(), () => Busy);
+        ScanDevices = new RelayCommand(RefreshDevices);
         ApplyOrder = new RelayCommand(ApplyLedOrder);
         ResetOrder = new RelayCommand(ResetLedOrder);
         PickPrimaryColor = new RelayCommand(hex => Hex = (string)hex!);
@@ -79,6 +80,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Gallery = new EffectGalleryViewModel(profile, () => Volatile.Read(ref settings), () => audio.IsRunning ? audio.Current : null, effect => Mode = effect);
         Gallery.MarkSelected(settings.Effect);
         UpdateAudioCapture();
+        RefreshDevices();
         PalettePicker = new PalettePickerViewModel(
             () => settings,
             next => { Update(next, null); Notify(nameof(CustomColors)); },
@@ -107,6 +109,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public bool ShowMeteorCount => CurrentEffect.UsesMeteorCount;
     public bool ShowSecondary => CurrentEffect.UsesSecondaryColor;
     public bool ShowHueBlend => settings.CustomColors && CurrentEffect.UsesSecondaryColor;
+
+    public ObservableCollection<DeviceRow> Devices { get; } = [];
+    public ICommand ScanDevices { get; }
 
     public IReadOnlyList<LanguageOption> Languages => LanguageOption.All;
 
@@ -560,6 +565,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
             : $"{preview.Fps:F1} FPS · p95 {preview.P95Gap:F2} ms";
     }
 
+    /// <summary>Lists lighting devices on a worker thread; scanning only reads report descriptors.</summary>
+    private async void RefreshDevices()
+    {
+        var found = await Task.Run(LampArrayScanner.Scan);
+        Devices.Clear();
+        foreach (var device in found) Devices.Add(new DeviceRow(device));
+        Notify(nameof(NoDevices));
+    }
+
+    public bool NoDevices => Devices.Count == 0;
+
     private void NotifyEffectOptions()
     {
         foreach (var property in new[]
@@ -576,6 +592,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Notify(nameof(AudioStatus));
         Notify(nameof(ProfileDescription));
         Notify(nameof(SelectedLanguage));
+        foreach (var row in Devices) row.Refresh();
     }
 
     /// <summary>Listens to system audio only while a music effect is selected.</summary>
